@@ -1,0 +1,3 @@
+# Universe preview hosting
+
+Public GitHub Pages, main branch, root. One folder per preview, lowercase hyphenated slug, index.html entry point. All HTML pages must include robots noindex,nofollow,noarchive. Do not block crawling of noindex pages. No secrets, personal data, live payments, or confidential material. Noindex is not access control. Keep root free of project links. Use self-contained assets where practical. Verify source and deployed pages, links and disabled checkout. Retain canonical source separately before removing expired preview folders. Do not migrate existing shared URLs without approval.
