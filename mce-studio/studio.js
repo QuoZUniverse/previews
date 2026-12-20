@@ -2,7 +2,7 @@
 'use strict'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const menus={
- 'Workspace':['home|⌂|Command Centre','team|◇|Decisions','engine|◉|Production engine','projects|▦|Projects','tour|?|Walkthroughs'],
+ 'Workspace':['home|⌂|Executive dashboard','missions|▤|Mission Control','business|↗|Business performance','slate|◐|MicroDrama decisions','pilots|✧|New pilot ideas','classic|◇|Single video','brief|＋|Assignment brief','team|◇|Decisions','engine|◉|Production engine','projects|▦|Projects','tour|?|Walkthroughs'],
  'Revenue studios':['agency|◈|Agency Studio','drama|◐|MicroDrama Studio','kdp|▥|KDP Studio','buyer|↳|Buyer rehearsal','pack|▤|Video Pack Studio'],
  'Creative':['lab|✧|Creative Lab','create|＋|Create video','tools|✣|Production tools'],
  'Production':['edit|▷|Production editor','library|▤|Library','review|✓|Review centre','jobs|≋|Render queue','delivery|↗|Delivery'],
@@ -181,7 +181,13 @@ function page(){
  switch(route){
  case 'engine':return panel22()
  case 'team':return teamPanel22()
- case 'home':return commandCentre()
+ case 'home':return studioHome23()
+ case 'business':return business23()
+ case 'pilots':return newIdeas23()
+ case 'slate':return slate23()
+ case 'classic':return commandCentre()
+ case 'missions':return missions23()
+ case 'brief':return form23()
  case 'buyer':return customer()
  case 'agency':case 'drama':case 'kdp':return studioV2()
  case 'plan':return planV2()
@@ -205,8 +211,8 @@ function render(){
  route=location.hash.slice(1)||'home';if(!nav.some(x=>x[0]===route))route='home'
  if(keys.includes(route))D.tour=-1
  p=D.projects[D.id];p.genre??=(options[p.type]||['Cinematic'])[0];p.script??=p.lines.join('\n');p.shots.forEach(x=>{x.sec=String(x.sec);x.source??='Motion studies';x.sound??=x.t?'Dialogue':'Ambient sound';x.voiceLine??=x.t})
- $('aside').innerHTML=`<div class="brand"><i></i><div>MCE <span>Studio</span> <small>v2.2</small></div></div>${Object.entries(menus).map(([title,items])=>`<h4>${title}</h4>`+items.map(v=>{const [k,icon,n]=v.split('|');return link(k,`<b>${icon}</b>${n}`,k===route?'sel':'')}).join('')).join('')}<hr>${btn('notes','✎ Feedback','plain')}`
- $('header').innerHTML=`${btn('menu','☰','mobile')}<span class="tag orange">PROTOTYPE</span><span class="wide muted">Superuser &nbsp; / &nbsp; ${esc(nav.find(x=>x[0]===route)[2])}</span><div class="sp"></div>${link('tour','Walkthroughs','plain')}${btn('status','Status '+(D.show?'on':'off'),D.show?'sel':'')}${btn('notes','Feedback','wide plain')}<span class="avatar">S</span>`
+ $('aside').innerHTML=`<div class="brand"><i></i><div>MCE <span>Studio</span> <small>v2.3</small></div></div>${Object.entries(menus).map(([title,items])=>`<h4>${title}</h4>`+items.map(v=>{const [k,icon,n]=v.split('|');return link(k,`<b>${icon}</b>${n}`,k===route?'sel':'')}).join('')).join('')}<hr>${btn('notes','✎ Feedback','plain')}`
+ $('header').innerHTML=`${btn('menu','☰','mobile')}<span class="tag orange">PROTOTYPE</span><span class="wide muted">Executive producer &nbsp; / &nbsp; ${esc(nav.find(x=>x[0]===route)[2])}</span><div class="sp"></div>${link('tour','Walkthroughs','plain')}${btn('status','Status '+(D.show?'on':'off'),D.show?'sel':'')}${btn('notes','Feedback','wide plain')}<span class="avatar">S</span>`
  $('main').innerHTML=(D.show?`<div class="row head">${picks.map((_,i)=>badge(i)).join('')}<small>Private build status · All actions here are simulated.</small></div>`:'')+(D.tour>=0&&route!=='tour'?`<article class="row head"><div><b>${journeys[D.tour][0]} walkthrough</b><p>${journeys[D.tour][2]}</p></div>${btn('endtour','End tour','small sp')}</article>`:'')+backV2()+page()+`<div class="foot">MCE Studio · Interactive design preview · Fictional data only · No live generation, sending or billing. Changes stay on this device.</div>`
  document.title='MCE Studio · '+nav.find(x=>x[0]===route)[2];save()
 }
@@ -248,6 +254,7 @@ const noteKey=()=>D.v2[route]?.stage!=null?route+' / '+paths[route].steps[D.v2[r
 
 
 function action(k,i){
+ if(k.startsWith('z'))return act23(k,i)
  if(/^e[A-Z]/.test(k))return do22(k,i)
  if(k.startsWith('x'))return directorAction(k,i)
  if(k.startsWith('v2'))return actV2(k,i)
@@ -270,7 +277,7 @@ function action(k,i){
  case 'export':return edit(i,8)
  case 'journey':D.tour=i;if(i===5){D.filter='All';D.lead=0;return go('clients')}if(i===6)return go('flow');return start(i)
  case 'endtour':D.tour=-1;return go('tour')
- case 'duplicate':{let x=structuredClone(p);delete x.batchKey;delete x.team22;x.title+=' • Copy';x.approved=false;x.qa=false;x.step=0;x.run='';D.id=D.projects.push(x)-1;toast('Editing a separate copy');break}
+ case 'duplicate':{let x=structuredClone(p);delete x.batchKey;delete x.mission23;delete x.team22;x.title+=' • Copy';x.approved=false;x.qa=false;x.step=0;x.run='';D.id=D.projects.push(x)-1;toast('Editing a separate copy');break}
  case 'snapshot':D.history.unshift({id:D.id,time:new Date().toLocaleString(),data:structuredClone(p)});toast('Snapshot saved locally');break
  case 'history':return popup('Saved versions',D.history.map((x,j)=>x.id===D.id?line(x.data.title,x.time,btn('restore:'+j,'Open as copy')):'').join('')||'<p>Use Save version to keep a snapshot. Changes also save automatically.</p>')
  case 'restore':D.id=D.projects.push(structuredClone(D.history[i].data))-1;delete D.projects[D.id].batchKey;d.close();break
@@ -386,6 +393,7 @@ function toolsV2(){
  return head('Production tools','Open a tool on the active project • '+p.title,link('projects','Switch project'))+`<div class="tiles">${items.map((t,i)=>card('v2tool:'+i,t,guided[i],i,'Open tool')).join('')}</div>`+section('Other resources')+`<div class="row">${['library','lab','providers','flow','workers'].map(k=>link(k,nav.find(x=>x[0]===k)[2])).join('')}</div>`
 }
 const roadmapRows=[
+ ['Executive producer','Assign a batch','One brief, multiple cuts, shared memory and selective revisions.','missions'],['Decision support','Review the business','Contribution, owner hours, operating signals and margin actions.','business'],['Series investment','Rank prospective pilots','Compare sponsor economics and retention against a matched cohort.','slate'],
  ['Now','Validate the three workflows','Walk through all three studios. Record launch essentials and friction using Feedback.','tour'],
  ['Shared production','From brief to approved cut','Creative direction, provider tests, voices, continuity, rights, editing, recovery and cost tracking.','tools'],
  ['First job','Supervised BotKindAI','Set the budget, approve the storyboard, resolve a timeout and review the master.','team'],
@@ -395,8 +403,9 @@ const roadmapRows=[
  ['Repeatable service','Customer packs & renewals','Two brands × two formats. Verify personalization time and prevent brand leakage.','pack'],
  ['Expansion','Season production & new products','Extend proven workflows to original series, MicroDrama Studio, lessons and independent software families.','create'],
  ['Maturity','Expand unattended production','Worker permissions, retry limits, human approval, measured quality and profit per oversight hour.','workers']]
-function planV2(){return head('Launch roadmap · v2.2','Visual sequence for review. Status labels describe the private application.')+`<article>${roadmapRows.map(([phase,t,d,k],i)=>line(t,phase+' · '+d,link(k,'Explore →','small'),`<span class="step">${i+1}</span>`)).join('')}</article>`}
+function planV2(){return head('Launch roadmap · v2.3','Visual sequence for review. Status labels describe the private application.')+`<article>${roadmapRows.map(([phase,t,d,k],i)=>line(t,phase+' · '+d,link(k,'Explore →','small'),`<span class="step">${i+1}</span>`)).join('')}</article>`}
 function backV2(){
+ if(['edit','engine','team'].includes(route)&&p.mission23!=null)return btn('zReturn','← Return to batch','sel')
  if(!['edit','jobs','delivery','review'].includes(route))return ''
  const k=keys.find(k=>D.v2[k].project===D.id)
  return k?`<div class="row return">${link(k,'← '+paths[k].title,'small')}<span>Review the cut, queue an export and finish the simulation to unlock delivery.</span>${link('jobs','Queue','small sp')}</div>`:''
@@ -744,7 +753,7 @@ function upgrade(){
 
 
 
-// v2.2 • local demonstration only
+// v2.3 • local demonstration only
 const video22=['VideoExpress 3.5','Direct API','Synthesys','Manual import','Motion studies']
 const tasks22={
  video:['Video generation',video22],image:['Reference images',['Artistly','Direct API','Manual import']],
@@ -911,5 +920,309 @@ function do22(k,i){
 const skin22=document.createElement('style')
 skin22.textContent='.pilot22{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;background:linear-gradient(110deg,#1d3030,#1c202d);border-color:#395552}.pilot22>:first-child{flex:1 1 240px;min-width:0}.pilot22 h2{margin:4px 0}.pilot22 b{display:block;color:var(--mint)}details{margin:12px 0}summary{cursor:pointer;color:var(--mint)}.team22 button{margin:6px 6px 0 0}.team22 input[type=checkbox]{width:auto;display:inline}.cols>*{min-width:0}select[data-engine]{max-width:100%}#preset22{margin-bottom:8px}'
 document.head.append(skin22)
+
+
+// MCE 2.3 • Executive producer. All figures are local fixtures.
+const paths23=[
+['Premium commercials','Create a premium commercial with 2 alternate openings for Peak & Pine',3,'Concept, proof, offer • keep the body and test the hook','Paid tests / proposals','3 / 8','Lead with the strongest proof shot and retest the opening.','Master|Alternative hook A|Alternative hook B'],
+['Social retainers','Client at https://peak.example wants 5 social media videos. Review their site and socials.',5,'Site and social review → five angles → one campaign','Renewed / due','4 / 5','Replace low-response product features with objection-led clips.','Customer pain|Product demonstration|Objection answered|Founder story|Offer and CTA'],
+['Branded MicroDramas','Make the next 6 episodes of The Last Crossing',6,'Season arc, sponsor terms, continuity and episode handoffs','Sponsor renewals / due','2 / 3','Shorten sponsor interruptions and measure next-episode starts.',''],
+['KDP Studio','Create a book trailer and campaign for Lock Nine',4,'Book, audience, genre, spoiler boundary, purchased allowances','Activated / paid buyers','35 / 50','Simplify the first export and test the cover reveal.','Cinematic trailer|Character teaser|Read a sample|Cover reveal'],
+['White-label agency','Fulfill 3 separate client orders for Agency ABC',3,'Separate briefs, assets, approvals and agency delivery folders','On-time orders','8 / 10','Preflight missing brand assets before accepting a deadline.','Agency brief'],
+['Your Brand packs','Personalize 4 dental masters for 25 brands',4,'Approve clean masters before applying client overlays','Minutes / edition','3.2','Reuse the voice bed and regenerate only the localized CTA.','Local need|Common concern|Service spotlight|Book a visit'],
+['Product launches','Make 8 launch videos for Northline',8,'Shared product evidence and distinct funnel stages','Orders / landing visits','14 / 700','Test one product demonstration against the existing pitch.','Teaser|Product demo|Problem and solution|Creator story|FAQ|Objection|Retargeting|Final invitation'],
+['Inventory videos','Produce 10 updated listing videos',10,'Changed records only • verify price, availability and imagery','Accurate records','9 / 10','Quarantine stale listings before rendering.','Listing'],
+['Owned MicroDramas','Make the next 6 original episodes of Night Signal',6,'Review retention, test hooks and control production cost','Paid conversions / starts','18 / 10000','Test one recut before funding another full arc.',''],
+['Affiliate & owned offers','Make 10 affiliate and Quozant promotional videos',10,'Offer terms, disclosures, presenter consent and tracking','Net sales / referred clicks','8 / 320','Retire weak offers and check attribution before buying traffic.','Pain point|Guided demo|Comparison|FAQ|Objection|Case example|Product tour|Offer|Reminder|Next step']
+]
+// Title, path, starts, 3s hold %, completion %, next episode %, collected, direct, Tom hours, premise, intervention, comparison.
+const stories23=[
+['The Last Crossing',2,12000,81,68,46,1800,480,3,'A ferry inspector receives tomorrow’s passenger list.','Keep the prop reveal and move the sponsor cue after the discovery.','A clue before the opening credits'],
+['Borrowed Time',2,8400,76,61,43,1500,430,3,'A watchmaker recognizes a missing customer in an old photo.','Reuse the workshop set and test a single-location sequel.','A ticking deadline'],
+['Room 214',2,6400,71,54,38,1240,420,3,'A hotel clerk finds two guests with the same identity.','Cut the lobby exposition and open on the duplicate key.','A visual contradiction'],
+['Night Signal',8,10000,86,71,52,670,290,2,'A radio host takes a call from a town erased from every map.','Keep the call cold open and test a paid bonus ending.','An impossible voice message'],
+['Paper Hearts',2,4100,66,51,34,970,450,3,'A florist must deliver an apology to an empty house.','Delay the logo and tighten the final choice.','A delivery to an impossible address'],
+['The Wrong Key',2,9300,43,31,14,540,610,4,'A tenant discovers a second apartment behind the kitchen.','Open on the hidden door. Retest one cut before new spend.','A reveal in the first second'],
+['Glass City',8,6300,80,29,11,120,490,4,'A courier discovers a city inside a photograph.','Trim the midpoint explanation and test a simpler location.','One room instead of five sets'],
+['After Midnight',8,380,91,84,69,50,90,1,'A night clerk finds a package addressed to a future self.','Collect a full matched test before expansion.','A package dated next year']
+]
+const money23=n=>Number.isFinite(n)?cash(n):'—'
+const pct23=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—'
+const sum23=(a,i)=>a.reduce((s,v)=>s+v[i],0)
+const isMD23=k=>k===2||k===8
+function ledger23(){
+ // Net collections, direct costs, Tom hours, all human hours, current MRR, prior contribution, fulfilled videos
+ const rows=[[3900,1400,6,10,0,2200,6],[3200,890,4,8,2400,1850,20],[0,0,0,22,1800,2700,15],[2100,1050,3,6,290,970,35],[2600,1620,5,9,1200,1200,10],[2450,650,2,5,1960,1460,100],[1250,1100,4,6,0,310,8],[820,390,2,4,410,300,20],[0,0,0,10,0,-240,9],[440,610,3,5,0,50,10]]
+ return rows.map((v,i)=>{
+ if(isMD23(i)){const f=stories23.filter(r=>r[1]===i);v[0]=sum23(f,6);v[1]=sum23(f,7);v[2]=sum23(f,8)}
+ const c=v[0]-v[1]
+ return [...v,c,c/v[2],c/v[3]]
+ })
+}
+const tip23='Fictional data • 28 days ending Dec 19, 2026 • USD'
+function tiles23(items){return `<div class="metrics23">${items.map(([k,v,d])=>`<div><small>${esc(k)}</small><strong>${esc(v)}</strong><small>${esc(d)}</small></div>`).join('')}</div>`}
+function finance23(){
+ const r=ledger23(),s=i=>sum23(r,i),c=s(7)
+ return tiles23([['Net collected',cash(s(0)),'After refunds'],['Contribution',cash(c),pct23(c,s(0))+' of receipts'],['Per Tom hour',cash(c/s(2)),s(2)/4+' hours/week · goal ≤10'],['Active MRR',cash(s(4)),'Goal $5,000 · exclude quotes']])+
+ `<article class="finance23"><div class="row"><b>Operating estimate ${cash(c-1800)}</b><span>Contribution less $1,800 shared overhead</span><span class="sp">All human hours ${s(3)} · ${cash(c/s(3))}/h</span></div></article>`
+}
+function pathTable23(){
+ const rows=ledger23().map((v,i)=>({v,i})).sort((a,b)=>b.v[D.sort23||7]-a.v[D.sort23||7])
+ return section('Profit by path',btn('zProfit','Contribution',!D.sort23?'sel small':'small')+btn('zHour','Per Tom hour',D.sort23?'sel small':'small'))+
+ `<article class="table23"><table><thead><tr><th>Revenue path</th><th>Collected</th><th>Direct</th><th>Contribution</th><th>Margin</th><th>Tom h</th><th>$/Tom h</th><th>Δ prior 28d</th></tr></thead><tbody>`+
+ rows.map(({v,i})=>`<tr class="${D.focus23===i?'selected23':''}"><td>${btn('zFocus:'+i,paths23[i][0],'plain small')}</td><td>${cash(v[0])}</td><td>${cash(v[1])}</td><td><b class="${v[7]<0?'bad23':'good23'}">${cash(v[7])}</b><i style="width:${Math.abs(v[7])/42}%;background:${v[7]<0?'var(--hot)':'var(--mint)'}"></i></td><td>${pct23(v[7],v[0])}</td><td>${v[2]}</td><td>${cash(v[8])}</td><td>${cash(v[7]-v[5])}</td></tr>`).join('')+
+ '</tbody></table><small>Select a path for its next action. Contribution excludes shared overhead and unpaid owner time. Sample orders count once, under the primary offer.</small></article>'
+}
+function focus23(){
+ const k=D.focus23??8,v=ledger23()[k],d=paths23[k]
+ return `<article class="accent23 focus23"><div class="row"><h2>${d[0]}</h2>${btn('zTemplate:'+k,'Plan assignment →','small sp')}</div><p>${d[5]}</p>`+
+ tiles23([[d[3],d[4],'Path KPI'],['Delivered',v[6],'Videos'],['Active MRR',cash(v[4]),'At period end'],['Per human hour',cash(v[9]),v[3]+' total hours']])+(isMD23(k)?link('slate','Inspect series →','small'):'')+'</article>'
+}
+const kpi23=[
+ ['Cash & margin','Net collections = settled customer payments less refunds and chargebacks. Direct costs include media, retries, variable labour, support, commissions, processing and attributable ads. Contribution = collections − direct costs. Divide by net collections for margin. Deduct shared overhead once for the portfolio operating estimate. No tax or owner salary estimate.'],
+ ['Growth & pipeline','Qualified leads → proposals → paid tests → recurring orders. Track paid tests / proposals, median days to cash, acquisition cost per new paying account, and 30-day pilot-to-retainer conversion on mature cohorts. Pipeline and expected fees remain outside collections.'],
+ ['Recurring business','Active monthly contract value + monthly equivalent of longer subscriptions. Exclude one-offs, cancelled plans and quotes. Record renewed / eligible, lost accounts / opening accounts and net revenue retention including expansion. Reconcile MRR to subscriptions monthly.'],
+ ['Time & operations','Contribution / logged human hours and / Tom hours separately. Log approval, support and rework. Measure p50 and p90 brief-to-acceptance, first-pass approvals, on-time deliveries, exception rate, retry costs, failed jobs, automated completions and duplicate charges. Missing inputs remain unknown.'],
+ ['Media & distribution','3-second viewers / starts, completions / starts, average watch seconds, shares and saves per 1,000 starts, next episode within seven days / eligible viewers, CTA clicks / impressions and attributed sales / clicks. Compare the same platform, duration, traffic type and observation window.'],
+ ['Production quality','Cost per approved minute, approved outputs / paid attempts, new versus reused assets, rejected shots, brand and continuity failures, rights coverage and sponsor approval. Block release on unresolved rights, factual or sponsor issues.'],
+ ['Product & customer','KDP redemption, first export / paid buyers, time to first export, upgrade attachment, refunds, support minutes per order, valid entitlements, paired formats and campaign limits. Separate book clicks from verified downstream sales.']
+]
+function business23(){
+ return head('Business performance',tip23,link('slate','MicroDrama scorecard')+link('missions','Missions →','hot'))+finance23()+pathTable23()+focus23()+
+ section('Operating signals')+tiles23([['On time','42 / 48','6 overdue · check handoffs'],['First pass','36 / 48','12 revisions · inspect briefs'],['Failed attempts','9 / 180','$46 retries in direct costs'],['No intervention','102 / 180','0 duplicate charges']])+
+ section('KPI definitions & controls')+'<article>'+kpi23.map(([t,d])=>`<details><summary>${t}</summary><p>${d}</p></details>`).join('')+'</article>'
+}
+
+
+function score23(r){
+ const [title,k,n,h,c,b,rev,cost,hrs]=r,rate=(rev-cost)/hrs
+ const weight=D.growth23?0.2:0.5
+ const eligible=n>=1000&&rate>0&&c>=40&&b>=25
+ const value=weight*Math.min(100,Math.max(0,rate/4))+(1-weight)*(.2*h+.4*c+.4*b)
+ const fault=n<1000?'Small sample':h<55?'Weak opening':c<40?'Midpoint loss':b<25?'Weak return':rate<=0?'Cost overrun':b<35?'Watch ending':'Performing'
+ return {r,title,k,n,h,c,b,rate,eligible,value,fault,margin:rev-cost}
+}
+function rank23(){return stories23.map(score23).sort((a,b)=>Number(b.eligible)-Number(a.eligible)||b.value-a.value)}
+function slate23(){
+ const ranked=rank23(),pick=ranked.filter(s=>s.eligible).slice(0,5)
+ return head('MicroDrama decisions','Which five deserve the next production slot? '+tip23,link('pilots','Find five new concepts →')+btn('zSlatePlan','Draft top five pilots','hot'))+
+ `<article class="accent23"><div class="row"><div><div class="eyebrow">Executive recommendation</div><h2>${pick.length} pilot candidates · ${ranked.length-pick.length} on hold</h2></div><div class="sp">${btn('zProfitRank','Profit first',D.growth23?'small':'small sel')}${btn('zAudience','Audience first',D.growth23?'small sel':'small')}</div></div><p>Start with ${esc(pick[0]?.title||'a small test')}. Validate each new hook with a short cut before funding the next arc. These are follow-ups to fictional existing series. No live trend, client or platform research has run.</p>
+ <details><summary>Evidence, eligibility and score</summary><p>Illustrative internal records MD-01 through MD-08. Three 60–90 second organic vertical episodes per title, same sample channel and 28-day window. Viewer rates use matched eligible starts with a seven-day follow-up. Series revenue and costs reconcile to Business performance. No forecast revenue.</p><p>Proposed gates: ≥1,000 starts, positive contribution, ≥40% completion and ≥25% seven-day next-episode rate. ${D.growth23?'20%':'50%'} of the score comes from contribution per Tom hour, scaled to $400/h and capped at 100. The balance uses 20% opening hold, 40% completion and 40% next episode. Thresholds are adjustable assumptions, not industry benchmarks.</p><p>In production, require source links, reporting windows, audience counts, renewal terms and rights. Never fill a vacant slot without evidence. Historical results support a test only.</p></details></article>`+
+ section('Next five · ranked tests')+pick.map((v,i)=>story23(v,i)).join('')+
+ section('Hold, diagnose and retest')+ranked.filter(v=>!pick.includes(v)).map(v=>story23(v,-1)).join('')
+}
+function story23(v,i){
+ const {r,title,k,n,h,c,b,rate,margin,value,fault}=v,id=stories23.indexOf(r)
+ const fail=i<0, objective=n<1000?'Reach 1,000 comparable starts before ranking.':h<55?'Lift 3s hold by 10 points.':c<40?'Lift completion by 10 points.':'Lift next-episode rate by 5 points.'
+ return `<article class="drama23"><div class="row"><span class="rank23">${fail?'—':'0'+(i+1)}</span><div><small>MD-0${id+1} · ${k===2?'Sponsored':'Owned'} · ${n.toLocaleString('en-US')} starts</small><h2>${title}</h2></div><div class="sp">${tag(fault,fail?'orange':'mint')} ${fail?'':tag(value.toFixed(1)+' / 100')}</div></div><p>${r[9]}</p>
+ <div class="signal23">${[['3s hold',h],['Complete',c],['Next episode',b]].map(([t,x])=>`<div><small>${t} · ${x}%</small>${progress(x,100)}</div>`).join('')}<div><b class="${margin<0?'bad23':'good23'}">${cash(margin)}</b><small>${cash(rate)} / Tom h</small></div></div>
+ <p><b>${fail?'Correction':'Next test'} · </b>${r[10]}</p><details><summary>Show the evidence and test criteria</summary><p>${cash(r[6])} collected − ${cash(r[7])} direct costs = ${cash(margin)} contribution across ${r[8]} Tom hours. ${n<1000?'Insufficient volume to trust these rates.':b<25?'Too few viewers continue into the next episode.':'Positive contribution and sufficient return viewing support a pilot.'}</p><p>Test “${r[11]}” against the previous format with a matched audience and window. ${objective} Require positive contribution and no unresolved rights or sponsor issues before scaling. A failed test returns to review.</p></details>
+ ${btn('zStory:'+id,fail?'Draft one corrective test':'Draft next episode →','small')}</article>`
+}
+function studioHome23(){
+ const a=state23(),active=a.list.filter(m=>!m.released),review=active.filter(m=>m.stage==='review').length,alerts=active.filter(m=>m.items.some(t=>t.issue)).length
+ return head('Executive producer',tip23,link('business','Business performance')+link('slate','Top five dramas →','hot'))+
+ ask23()+finance23()+`<div class="row section"><h2>Decisions</h2>${link('missions',active.length+' active missions →','sp small')}</div>`+
+ `<div class="board23"><article><div class="eyebrow">Production</div><h2>${review} batches to review · ${alerts} blocked</h2>${active.length?active.slice(0,3).map(m=>missionLine23(m)).join(''):'<p>Start with one brief. Review a batch together and return only the cuts that need work.</p>'+btn('zTemplate:1','Plan five client videos','small')}</article>
+ <article><div class="eyebrow">Business priority</div><h2>Protect your time</h2><p>Scale branded series selectively. Owned dramas and affiliate campaigns are losing money in this sample. Pause expansion until the next test clears costs.</p>${link('business','Check margins →','small')}</article>
+ <article><div class="eyebrow">Series review</div><h2>The Last Crossing · renew</h2><p>46% continued. The Wrong Key held just 43% through three seconds. Move the reveal into the first frame and retest.</p>${link('slate','Compare eight titles →','small')}</article></div>`+
+ pathTable23()+focus23()+section('Studio shortcuts',link('classic','Single-video workspace →','small'))+missionCards()
+}
+
+
+function state23(){return D.producer23??={list:[],current:-1,memory:{}}}
+function ask23(){return `<article class="ask23"><div class="eyebrow">BotKindAI / New assignment</div><h2>What should the team deliver?</h2><form id="ask23"><input maxlength="480" aria-label="Mission instruction" placeholder="Make the next 6 episodes of XYZ Drama" required><button class="hot">Plan mission →</button></form><div class="row">${btn('zTemplate:1','5 social videos','small')}${btn('zTemplate:2','6 episodes','small')}${btn('zTemplate:3','Book campaign','small')}${btn('zFind','Find my top 5 dramas','small')}</div><small>Local rehearsal · sample briefs only. Pattern matching suggests a template. No websites or accounts are accessed.</small></article>`}
+function missionLine23(m){return line(m.name+' · '+m.items.length+' cuts',m.released?'Release simulated':m.items.some(t=>t.issue)?'Exception • reconcile':m.stage==='review'?m.items.filter(t=>t.ok).length+' approved • batch review':'Plan waiting for approval',btn('zOpen:'+state23().list.indexOf(m),'Open →','small'))}
+function missions23(){
+ const a=state23()
+ return head('Mission Control','One instruction, multiple videos and a shared approval process.',link('home','Dashboard')+btn('zNew','New mission','hot'))+
+ (a.current>=0&&a.list[a.current]?batch23(a.list[a.current]):ask23()+section('Ten production workflows')+`<div class="board23">${paths23.map((v,i)=>`<article><small>${String(i+1).padStart(2,"0")} / ${v[2]} planned masters</small><h2>${v[0]}</h2><p>${v[3]}</p>${btn('zTemplate:'+i,'Use workflow →','small')}</article>`).join('')}</div>`)+
+ section('Mission history')+'<article>'+(a.list.length?a.list.slice().reverse().map(missionLine23).join(''):'<p>Your assignments will appear here on this device.</p>')+'</article>'
+}
+function read23(brief){
+ const s=brief.toLowerCase()
+ if(/new|original/.test(s)&&/top|find|rank/.test(s)&&/drama|series|mds/.test(s))return go('pilots')
+ if(/(find|rank|recommend|prove|best|top).*(drama|series|\bmds?\b)/i.test(s))return go('slate')
+ let k=/book|kdp|author/.test(s)?3:/drama|episode|series/.test(s)?(/original|owned|night signal/.test(s)?8:2):/white.label|agency orders/.test(s)?4:/pack|brands|subscriber/.test(s)?5:/inventory|listing|property/.test(s)?7:/affiliate|quozant/.test(s)?9:/launch|teaser/.test(s)?6:/social|website|https?:|retainer/.test(s)?1:0
+ const normalized=s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve)\b/g,v=>({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12})[v])
+ const count=normalized.match(/\b(\d+)\s+(?:\w+\s+){0,3}?(?:episodes?|videos?|ads?|commercials?|promotions?|trailers?|masters?|cuts?|listings?|orders?|reels?|shorts?)\b/)
+ const series=stories23.find(r=>s.includes(r[0].toLowerCase()))
+ const name=series?.[0]||brief.match(/(?:episodes?|videos?) (?:in|of) (.+?)(?:[.!?]|$)/i)?.[1]||brief.match(/https?:\/\/[^\s/]+/i)?.[0]||brief.match(/(?:episodes?|videos?) (?:in|of|for) (.+?)(?:[.!?]|$)/i)?.[1]
+ prepare23(k,brief,count?+count[1]:undefined,name,+(normalized.match(/(\d+) brands?/)?.[1]||0))
+}
+const bounds23=(v,n=100)=>Math.max(1,Math.min(n,Math.floor(+v||1)))
+function prepare23(k,brief,count,name,brands,picks,newIdeas){
+ const a=state23(),d=paths23[k]
+ const label=name||['Peak & Pine','peak.example','The Last Crossing','Lock Nine','Agency ABC','Dental refresh','Northline','Listing feed','Night Signal','Quozant'][k]
+ a.draft={k,brief:brief||d[1],name:label,count:bounds23(count??d[2]),brands:brands||25,picks,newIdeas,first:(a.memory[k+'|'+label]?.last??(isMD23(k)&&stories23.some(r=>r[0]===label)?6:0))+1}
+ go('brief')
+}
+const checks23=['Offer, claims and brand rights','Public facts, authorized social sources and brand assets','Sponsor placement, cast consent, story and voice continuity','Book rights, cover, spoilers and purchased campaign limit','Separate client asset folders and delivery approvals','Master rights and cross-client isolation','Product evidence and offer terms','Current price, availability and image rights','Character and story rights, audience evidence','Disclosures, tracking and approved claims']
+const profiles23=['Existing spot • proof shot, client palette and offer','Site sample • service page and CTA. Social sample • repeated customer question. Verify handles and creative rights.','Series bible • Mira, navy coat, ferry terminal, brass key, Lena voice. Prior ending • a date appears on the ticket.','Fiction • cinema look, cover reference, no ending reveal. Include posting copy and two ratios per promotion.','Each order gets its own brand, voice and delivery folder.','Clean master • logo, local name, voice and CTA slots.','Approved product shots, feature claims and launch offer.','Changed listings only • isolate missing or outdated prices.','Series bible • night host, red headset, studio, recurring caller. Test a stronger opening.','Approved presenters, link IDs, disclosures and current offer.']
+function form23(){
+ const d=state23().draft
+ if(!d)return head('New assignment')+ask23()
+ const {k,name,count,brief,first,brands,picks}=d,memory=state23().memory[k+'|'+name]
+ return head('Confirm the assignment','Edit the interpretation before creating the batch. All references are fictional.',btn('zNew','All workflows'))+
+ `<form id="brief23"><div class="cols"><article><h2>${picks?'MicroDrama development slate':paths23[k][0]}</h2>
+ <label>Instruction<textarea name="brief" rows="3" maxlength="480" required>${esc(brief)}</textarea></label>
+ ${picks?note('Ranked pilots',[...new Set(picks)].map(i=>d.newIdeas?pilots23[i][0]:stories23[i][0]).join(' • ')):`<label>Workflow<select name="kind">${paths23.map((v,i)=>`<option value="${i}" ${i===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>`}
+ <label>Client, book or series<input name="client" value="${esc(name)}" maxlength="90" required></label>
+ <label>Number of ${k===5?'masters':'videos'} (1–100)<input name="count" type="number" min="1" max="100" value="${count}" ${picks?'readonly':''} required></label>
+ ${k===5?`<label>Brands per master<input name="brands" type="number" min="1" max="100" value="${brands}" required></label>`:''}
+ ${isMD23(k)&&!picks?`<label>First episode<input name="first" type="number" min="1" max="9999" value="${first}" required></label>`:''}
+ <label>Formats<select name="formats">${k===3?'':'<option>Portrait</option>'}<option ${(d.reuse?d.reuse.formats==='Portrait + landscape':[0,3,4,5,6].includes(k))?'selected':''}>Portrait + landscape</option>${k===3?'':`<option ${d.reuse?.formats==='Landscape'?'selected':''}>Landscape</option>`}</select></label>
+ <label>Cadence<select name="cadence"><option>One time</option><option ${d.reuse?.cadence==='Weekly'?'selected':''}>Weekly</option><option ${d.reuse?.cadence==='Monthly'?'selected':''}>Monthly</option></select></label></article>
+ <article><div class="eyebrow">Shared production memory</div><h2>${memory?'Saved reference':'Sample starting point'}</h2>
+ <label>Evidence, continuity and reusable assets<textarea name="memory" rows="5" maxlength="900" required>${esc(d.reuse?.memory||memory?.text|| (picks?'Separate series memory for every pilot.':profiles23[k]))}</textarea></label>
+ ${note('Research checklist',checks23[k])}
+ ${k===1?note('Research rehearsal','In production, the team would check the site and verified public social profiles, cite each observation and flag missing sources. This preview does not fetch the URL.'):''}
+ ${k===3?note('Entitlements','One Starter promotion uses both formats. Multi-video rehearsals assume expanded access.'):''}
+ <label>Review date<input name="due" type="date" value="${esc(d.reuse?.due)}"></label>
+ <p>Estimated costs and rights checks follow on the plan. No credits will be used.</p><button class="hot">Build batch plan →</button></article></div></form>`
+}
+const arc23=['A message arrives too early','A witness changes the story','An ally hides the evidence','A second identity emerges','A promise forces a choice','The original clue returns']
+function build23(v){
+ const a=state23(),d=a.draft,k=d.k,n=d.picks?.length||bounds23(v.count),first=bounds23(v.first,9999),names=paths23[k][6].split('|')
+ const m={k,name:v.client.trim(),brief:v.brief,first,brands:k===5?bounds23(v.brands):1,formats:v.formats,cadence:v.cadence,due:v.due,memory:v.memory,picks:d.picks,newIdeas:d.newIdeas,cap:0,stage:'plan',log:[],items:[]}
+ for(let i=0;i<n;i++){
+ const r=d.picks&&stories23[d.picks[i]]
+ const title=r?r[0]+' · test':isMD23(k)?'E'+(first+i)+' · '+arc23[i%6]:names[i%names.length]+(n>names.length?' · '+(i+1):'')
+ const hook=r?r[11]:isMD23(k)?(i?'Resolve the previous beat, then reveal ':'Open from the prior ending. ')+arc23[i%6]:k===1?['What keeps going wrong?','See the fix in action','Is it worth the time?','Why we started','Take the next step'][i%5]:title+' • '+m.name
+ const close=r?r[10]:isMD23(k)?'Clue for E'+(first+i+1)+' • '+arc23[(i+1)%6]:k===3?'Read a sample':'Visit '+m.name
+ const idea=d.newIdeas&&pilots23[d.picks[i]]
+ m.items.push({title:idea?idea[0]+' • hook '+(i%2?'B':'A'):title,hook:idea?(i%2?'Open on the consequence. ':'Open on the clue. ')+idea[1]:hook,close:idea?idea[4]:close,revision:1,ok:false,fee:idea?5:isMD23(k)?18:k===5?6:9,format:m.formats})
+ }
+ if(d.editing!=null){a.current=d.editing;a.list[a.current]=m}else a.current=a.list.push(m)-1;delete a.draft;go('missions')
+}
+
+
+function cost23(m){return m.items.reduce((s,t)=>s+t.fee+(t.revision-1)*2,0)+(m.k===5?m.brands*m.items.length*.25:0)}
+function batch23(m){
+ const {k,items,stage,released}=m,n=items.length,files=n*m.brands*(m.formats.includes('+')?2:1),cost=cost23(m),ok=items.filter(t=>t.ok).length,problem=items.some(t=>t.issue),plan=stage==='plan',all=n===ok&&!problem,rework=items.filter(t=>t.issue==='Revision').length*2
+ return `<article class="accent23"><div class="row"><div><div class="eyebrow">${m.picks?'Mixed pilots':paths23[k][0]} · ${esc(m.cadence)} · ${esc(m.due||'Unscheduled')}</div><h2>${esc(m.name)}</h2></div>${tag(released?'Release simulated':plan?'Plan review':problem?'Action needed':'Batch review','mint')}${btn('zExport','Download plan','small sp')}</div><p>${esc(m.brief)}</p>`+
+ tiles23([[k===5?'Masters':'Cuts',n,ok+' approved'],['Deliverables',files,m.formats],['Sample cost','$'+cost.toFixed(2),'USD • includes rework'],['Ceiling','$'+m.cap.toFixed(2),cost+rework>m.cap?'Approval needed':'Within sample budget']])+
+ `<details ${plan?'open':''}><summary>Shared references and team plan</summary><p>${esc(m.memory)}</p><p>${esc(checks23[k])}</p><p>Research → creative plan → parallel visuals, voice and graphics → FFmpeg assembly → QA → release review. ${isMD23(k)?'Lock each arc before independent scenes. Check voices, props and cliffhangers across cuts.':''}</p>
+ <p>${k===5?'Sample personalization costs $0.25 per edition. ':''}Initial allowance ${cash(items[0].fee)} per cut. Each revision adds $2. Editor tool quotes are separate illustrations.</p></details></article>`+
+ (released?`<article><h2>Ready for follow-up</h2><p>Simulated ${files}-file package · ${esc(m.cadence)}. Nothing sent or billed. Each cycle requires approval.</p>${btn('zRepeat','Plan next cycle','hot')} ${link('business','Review performance')}</article>`:
+ `<article><div class="row"><h2>${plan?'Approve the plan':all?'Final release decision':'Review by exception'}</h2>${plan?btn('zEditPlan','Edit plan','small sp'):''}</div>
+ <div class="row"><label>Sample ceiling (USD)<input type="number" id="ceiling23" min="0" max="100000" value="${m.cap}"></label>${btn('zMatch','Use estimate','small')}${plan?`<label class="check23"><input id="rights23" type="checkbox" ${m.rights?'checked':''}> Brief and sample rights reviewed</label>`:''}</div><div class="actions">`+
+ (plan?btn('zRun','Approve plan & simulate production','hot'):all?btn('zRelease','Simulate release approval','hot'):btn('zApproveAll','Approve all unflagged','hot')+btn('zRework','Redo flagged only')+btn('zFail','Simulate timeout'))+
+ `</div><small>${rework?'Rework adds $'+rework+'. ':''}${cost+rework>m.cap?'Hold • use estimate or adjust the ceiling before proceeding. ':''}${k===2?'Check sponsor approval before release.':''}</small>${all&&k===2?`<label class="check23"><input type="checkbox" id="sponsor23" ${m.sponsor?'checked':''}> Sample sponsor approval received where required</label>`:''}</article>`)+
+ section(plan?'Proposed cuts':'Batch review',tag(ok+' / '+n+' approved'))+`<div class="board23 cards23">${items.map((t,i)=>`<article>${i<12?`<div class="cover scene23">${art((i+k)%6,i%4)}<span>${String(i+1).padStart(2,'0')} / r${t.revision}</span></div>`:tag('Cut '+(i+1)+' · r'+t.revision)}
+ <div class="row">${tag(t.issue|| (t.ok?'Approved':plan?'Planned':'Review'),t.ok?'mint':'orange')}<small>${esc(t.format)}</small></div><h2>${esc(t.title)}</h2><p>${esc(t.hook)}</p><small>${esc(t.close)}</small>
+ ${t.notes?note('Revision',t.notes):''}
+ <details><summary>Editing & delivery notes</summary><p>${m.newIdeas?'15s • hook test':isMD23(k)?'Preserve dialogue • continuity match • 75s':k===3?'15s • clean cover • narration and music':'30s • voice-led mix • CTA'} · captions · safe crops · ${m.brands} edition(s)</p><p>${k===3?'Post '+(i+1)+' · '+esc(t.hook)+' — Read a sample.':k===4?'Isolated client folder '+(i+1):'Package '+(i+1)+' • '+esc(m.formats)}</p></details>
+ ${!plan&&!released?`<div class="actions">${t.issue==='Timeout'?btn('zCheck:'+i,'Reconcile request'):t.issue==='No charge'?btn('zRetry:'+i,'Retry this cut'):btn('zApprove:'+i,t.ok?'Reopen':'Approve','small sel')+btn('zFlag:'+i,'Revise','small')+btn('zCut:'+i,'Editor ↗','small plain')}</div>`:''}</article>`).join('')}</div>`+
+ (m.log.length?section('Decision history')+'<article>'+m.log.map(t=>line(t,'')).join('')+'</article>':'')
+}
+function editor23(m,t,i){
+ if(t.project==null){
+ const k=m.k,x=make(isMD23(k)?'MicroDrama':k===3?'Book trailer':k===5?'Video pack':'Commercial',i%6),md=isMD23(k)&&!m.newIdeas
+ x.title=t.title;x.brand=m.name;x.brief=[m.brief,m.memory,t.notes].filter(Boolean).join(' • ');x.cta=t.close;x.format=m.formats==='Portrait + landscape'?'Landscape + portrait':m.formats;x.ratio=m.formats==='Landscape'?'16:9':'9:16'
+ x.lines=md?[t.hook,'Establish the setting','Reveal the clue','Reaction',t.close]:[t.hook,t.notes||'Show the proof',t.close]
+ x.script=x.lines.join('\n');x.shots=x.lines.map((v,j)=>({t:v,dir:v,voiceLine:v,sound:'Dialogue',sec:md?'15':(k===3||m.newIdeas)?'5':'10',take:0,asset:(i+j)%6,source:'Direct API',ok:false}))
+ x.mission23=state23().current;x.item23=i;x.stage=4;t.project=D.projects.push(x)-1
+ }
+ t.ok=false;m.sponsor=false;edit(t.project)
+}
+function flag23(m,i,notes){let t=m.items[i];t.notes=notes;t.issue='Revision';t.ok=false;m.sponsor=false}
+document.addEventListener('submit',e=>{
+ const f=e.target
+ if(!['ask23','brief23','rev23'].includes(f.id))return
+ e.preventDefault()
+ if(f.id==='ask23')return read23(f.querySelector('input').value.trim())
+ const v=Object.fromEntries(new FormData(f))
+ if(f.id==='brief23'){if(!v.client.trim()||!v.brief.trim())return toast('Enter a subject and brief');return build23(v)}
+ if(!v.notes.trim())return
+ const a=state23();flag23(a.list[a.current],+v.cut,v.notes.trim());$('dialog').close();render()
+})
+document.addEventListener('change',e=>{
+ const a=state23(),m=a.list[a.current],el=e.target
+ if(el.name==='kind'&&route==='brief'){const v=Object.fromEntries(new FormData(el.form));return prepare23(+el.value,v.brief,+v.count,v.client)}
+ if(!m)return
+ if(el.id==='rights23')m.rights=el.checked
+ if(el.id==='sponsor23')m.sponsor=el.checked
+ if(el.id==='ceiling23')m.cap=Math.max(0,Math.min(100000,+el.value||0))
+ save()
+})
+
+
+function act23(k,i){
+ const a=state23(),m=a.list[a.current],items=m?.items||[],t=items[i]
+ const hold=()=>toast('Review the sample ceiling and rights first')
+ switch(k){
+ case 'zTemplate':return prepare23(i)
+ case 'zStory':{let r=stories23[i];return prepare23(r[1],r[10]+' Test '+r[11]+'.',1,r[0])}
+ case 'zPilot':return prepare23(stories23[i][1],pilots23[i][1]+' Test two different openings.',2,pilots23[i][0],1,[i,i],true)
+ case 'zPilots':return prepare23(2,'Test two hooks per new concept. Validate the stronger cut before a full pilot.',10,'New concept tests',1,rank23().filter(v=>v.eligible).slice(0,5).flatMap(v=>[stories23.indexOf(v.r),stories23.indexOf(v.r)]),true)
+ case 'zFind':return go('slate')
+ case 'zAudience':D.growth23=true;break
+ case 'zProfitRank':D.growth23=false;break
+ case 'zSlatePlan':{const ids=rank23().filter(v=>v.eligible).slice(0,5).map(v=>stories23.indexOf(v.r));return prepare23(2,'Test one hook per shortlisted series. Review evidence before funding full episodes.',ids.length,'Five pilot tests',1,ids)}
+ case 'zProfit':D.sort23=0;break
+ case 'zHour':D.sort23=8;break
+ case 'zFocus':D.focus23=i;render();$('.focus23')?.scrollIntoView({block:'center'});return
+ case 'zNew':a.current=-1;return go('missions')
+ case 'zOpen':a.current=i;return go('missions')
+ case 'zRepeat':case 'zEditPlan':prepare23(m.k,m.brief,items.length,m.name,m.brands,m.picks,m.newIdeas);Object.assign(a.draft,{reuse:{formats:m.formats,cadence:m.cadence,memory:m.memory,due:k==='zRepeat'?'':m.due},first:k==='zRepeat'&&isMD23(m.k)?m.first+items.length:m.first,editing:k==='zEditPlan'?a.current:null});save();return
+ case 'zMatch':m.cap=cost23(m)+(items.filter(v=>v.issue==='Revision').length*2);break
+ case 'zRun':if(!m.rights||m.cap<cost23(m))return hold();m.stage='review';m.log.push('Plan approved • '+items.length+' sample cuts prepared in parallel');break
+ case 'zApprove':if(!t.issue)t.ok=!t.ok;else return toast('Redo the flagged cut before approval');break
+ case 'zApproveAll':items.forEach(v=>{if(!v.issue)v.ok=true});m.log.push('Approved unflagged cuts only');break
+ case 'zFail':{const j=items.find(v=>!v.ok&&!v.issue);if(!j)return toast('No pending cut');j.issue='Timeout';m.log.push('Paused '+j.title+' • request status unknown');break}
+ case 'zCheck':t.issue='No charge';m.log.push('Reconciled '+t.title+' • no output or charge');break
+ case 'zRetry':if(t.issue!=='No charge'||m.cap<cost23(m))return hold();delete t.issue;m.log.push('Resumed '+t.title+' once');break
+ case 'zFlag':return popup('Request a revision',`<form id="rev23"><input type="hidden" name="cut" value="${i}"><label>Change only ${esc(t.title)}<textarea name="notes" required maxlength="280">${esc(t.notes||'')}</textarea></label><button class="hot">Flag for revision</button></form>`)
+ case 'zRework':{
+ const bad=items.filter(v=>v.issue==='Revision')
+ if(!bad.length)return toast('Flag a cut for revision first')
+ if(m.cap<cost23(m)+bad.length*2)return toast('Choose Use estimate to include revisions.')
+ for(const v of bad){delete v.issue;v.revision++;if(v.project!=null){const x=D.projects[v.project];x.review=v.notes;x.approved=x.qa=false}}
+ m.log.push('Revised only '+bad.map(v=>v.title).join(', '));break}
+ case 'zCut':return editor23(m,t,i)
+ case 'zReturn':a.current=p.mission23;return go('missions')
+ case 'zRelease':
+ if(m.cap<cost23(m)||!m.rights)return hold()
+ if(m.k===2&&!m.sponsor)return toast('Review sponsor approval first')
+ if(!items.every(v=>v.ok&&!v.issue))return
+ m.released=true;m.log.push('Release simulated • nothing sent or billed')
+ if(!m.picks)a.memory[m.k+'|'+m.name]={text:m.memory,last:m.first+items.length-1}
+ break
+ case 'zExport':return file('MCE-mission-preview.json',{sample:true,mission:m})
+ }
+ render()
+}
+const style23=document.createElement('style')
+style23.textContent=`
+.ask23,.accent23{margin:0 0 18px;background:linear-gradient(110deg,#1b3032,#1d202e);border-color:#355153}
+.ask23 form{display:flex;align-items:center;gap:10px;margin:16px 0}.ask23 form input{margin:0;flex:1;min-width:0;padding:14px}.ask23 form button{padding:14px}
+.ask23 small,.drama23 small,.metrics23 small,.board23 small{display:block}.ask23 small{margin-top:10px}
+.metrics23,.signal23{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.metrics23>div{background:#161921;border:1px solid var(--line);padding:14px;border-radius:12px}.metrics23 strong{display:block;font-size:clamp(19px,2vw,30px);font-variant-numeric:tabular-nums;letter-spacing:-.6px;overflow-wrap:anywhere}
+.finance23{padding:12px 16px;color:var(--dim)}.finance23 b,.good23{color:var(--mint)}.bad23{color:var(--hot)}
+.table23{overflow:auto;padding:8px 14px 14px}.table23 table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;white-space:nowrap;text-align:right;margin-bottom:10px}
+.table23 th,.table23 td{padding:9px 7px;border-bottom:1px solid var(--line)}.table23 th{font-size:12px;color:var(--dim)}.table23 :is(td,th):first-child{text-align:left}.table23 button{padding:4px 0}.table23 tr:hover,.selected23{background:#233237}.table23 i{display:block;height:3px;margin:4px 0 0 auto;border-radius:3px}
+.board23{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}.board23 article{margin:0;min-width:0}.board23 h2,.drama23 h2{margin:6px 0}.board23 p{margin:10px 0 15px}
+.rank23{font-size:24px;color:var(--mint);font-weight:bold;padding-right:10px}.drama23 .signal23{align-items:center;gap:24px}.signal23 b{font-size:21px}.scene23{width:100%;aspect-ratio:auto;height:135px;overflow:hidden;position:relative;border-radius:10px;margin-bottom:12px}.scene23 span{position:absolute;bottom:9px;left:10px;background:#101116c9;border-radius:6px;padding:4px 10px}.check23{display:flex;gap:10px;align-items:center}.check23 input{width:auto;margin:0}
+@media(max-width:760px){.metrics23,.signal23{grid-template-columns:1fr 1fr;gap:7px}.metrics23>div{padding:10px}.ask23 form{display:grid}.ask23 .row{gap:5px}.drama23 .signal23{gap:10px}}
+`
+document.head.append(style23)
+
+
+const pilots23=[
+['The Return Desk','A station clerk receives a claim ticket dated tomorrow with her own signature.','One station set, two actors, a reusable ticket prop.','Travel or luggage sponsor','A second time mystery could feel repetitive.'],
+['The Last Repair','A repairer finds a recording of an argument that has yet to happen.','One workshop, one voice track, one returning lead.','Repair services or electronics','The audio clue must work with captions and muted playback.'],
+['The Spare Guest','A guest checks in and discovers someone has already checked in as her.','Reuse one lobby and a key card instead of a location change.','Hospitality sponsor','The story could imply weak hotel security. Require brand review.'],
+['Channel Zero','A voice on an emergency channel knows the caller’s next sentence.','A two-voice scene with one visible presenter.','Owned channel with a premium ending','Strong viewing may fail to convert into purchases.'],
+['The Unsent Bouquet','A florist receives a delivery order from a customer who vanished years ago.','One shop, a card and a repeatable reveal.','Gift or delivery sponsor','The comparable has the weakest return rate of the five.']
+]
+function newIdeas23(){
+ const list=rank23().filter(v=>v.eligible).slice(0,5)
+ return head('Five new pilot hypotheses','Fictional concepts • ranked by comparable series evidence only.',link('slate','Existing series')+btn('zPilots','Plan five tests','hot'))+
+ note('What this evidence can support','These are story hypotheses, not measured winners. Run a matched hook test, verify buyer demand and cost the actual shot list before commissioning. No market search has run.')+
+ list.map((v,i)=>{const id=stories23.indexOf(v.r),[name,hook,design,buyer,risk]=pilots23[id]
+ return `<article><div class="eyebrow">0${i+1} / ${buyer}</div><h2>${name}</h2><p>${hook}</p>${note('Closest sample • '+v.title,v.n+' starts · '+v.c+'% completed · '+v.b+'% continued · '+cash(v.rate)+' per Tom hour')}<p>${design} ${risk}</p><p>Test two 15-second hooks on matched audiences. Require at least 1,000 starts per version and a five-point lift over the comparable’s ${v.h}% opening hold before testing a full episode. Inconclusive results stay on hold.</p>${btn('zPilot:'+id,'Draft hook test','small')}</article>`}).join('')
+}
 
 render()
