@@ -588,7 +588,7 @@ function fastPanel(){
  const m={route:D.fastProvider||'Direct BYOK',duration:30,seconds:75}
  return `<article class="quick"><div class="row"><div><div class="eyebrow">Quick start · simulated director</div><h2>What would you like to make?</h2></div>${btn('xMore',D.showQuick?'Hide options':'Plan a cut →','hot sp')}</div>
  ${D.showQuick?`<div class="cols"><section>${field('D.fastType','Production',key,['Agency commercial','Branded episode','Book trailer'])}${field('D.fastBrief','Fictional brief',D.fastBrief||'','area')}${field('D.fastBrand','Client or imprint',D.fastBrand||'')}${btn('xSuggest','Recommend a plan','hot')}</section>
- <section>${D.recommended?`<h3>${esc(D.recommended.title)}</h3>${note('Direction',D.recommended.reason)}${field('D.fastProvider','Adjust provider',m.route,routeNames.filter(x=>r!=='kdp'||['Direct BYOK','Manual import'].includes(x)))}${estimateBox(m,r)}${r==='kdp'?field('D.fastRights','Confirm sample rights ','check'):''}<div class="actions">${btn('xStart','Approve plan & review cut →','hot')}</div>`:'<p>Use a fictional brand and brief. Review the suggested route, then adjust individual shots if needed. This creates a separate sample project.</p>'}</section></div>`:''}</article>`
+ <section>${D.recommended?`<h3>${esc(D.recommended.title)}</h3>${note('Direction',D.recommended.reason)}${field('D.fastProvider','Adjust provider',m.route,routeNames.filter(x=>r!=='kdp'||['Direct BYOK','Manual import'].includes(x)))}${estimateBox(m,r)}${r==='kdp'?field('D.fastRights','Confirm sample rights ',D.fastRights,'check'):''}<div class="actions">${btn('xStart','Approve plan & review cut →','hot')}</div>`:'<p>Use a fictional brand and brief. Review the suggested route, then adjust individual shots if needed. This creates a separate sample project.</p>'}</section></div>`:''}</article>`
 }
 function configureCut(x,m,k){
  const ad=k==='agency',series=k==='drama',a=series?null:angles(k,m)[m.angle],q=estimate(m,k)
@@ -604,7 +604,7 @@ function configureCut(x,m,k){
  const duration=Math.floor((n+1)*beat/count)-Math.floor(n*beat/count)
  const visual=n?['Reaction close-up','Detail insert','Wide closing frame'][i]:dirs[i]
  const asset=ad?Math.max(0,['Blue Cedar Roofing','West Bay Charters','Maple Line Press'].indexOf(m.client)):series?3:[2,4,0,1][chapter]||2
- return {sec:String(duration),asset,t:n?'':v===x.cta?'':v,voiceLine:n?'':v,sound:n?'Ambient sound':'Dialogue',take:i*2+n,dir:visual+(series?` · ${m.place} · ${m.prop} · ${m.look}`:''),source:x.provider,ok:false,placement:series&&m.model!=='Original IP'&&i===1&&!n?m.placement:''}
+ return {sec:String(duration),asset,t:n?'':v===x.cta?'':v,voiceLine:n?'':v,sound:n?'Ambient sound':'Dialogue',take:i*2+n,dir:visual+(series?` · ${m.place} · ${m.prop} · ${m.look}`:''),source:x.provider,ok:false,placement:series&&m.model!=='Original IP'&&i===2&&n===count-1?m.placement:''}
  }))
  if(series){x.references={cast:m.cast,voice:m.voice,wardrobe:m.look,location:m.place,prop:m.prop};x.sponsored=m.model!=='Original IP';x.episodeNo=m.ep+1}
 }
@@ -670,7 +670,7 @@ function customer(){
  }else{
  left=`<div class="eyebrow">My products / KDP Studio</div><h2>${esc(b.offer)}</h2>${note('Access',privileges[offers.indexOf(b.offer)])}
  ${field('customer.genre','Choose a book',formats[g],formats)}
- ${bookArt(g)}${field('customer.rights','I have rights to this sample ','check')}
+ ${bookArt(g)}${field('customer.rights','I have rights to this sample ',b.rights,'check')}
  ${field('customer.credential','Generation setup',b.credential,['Missing credential','Sample customer key'])}
  <small>Only the mock generation step needs a sample key. Never enter a real credential.</small>
  ${field('customer.angle','Marketing angle',b.angle,['Hook first','Inside the book','Cover reveal'])}
@@ -693,7 +693,7 @@ function directorAction(k,i){
  }
  if(k==='xStart'){
  if(!D.recommended)return toast('Refresh the plan after changing the brief.');let r=D.recommended.r
- if(r==='kdp'&&!D.fastRights)return toast('Confirm sample rights first.')
+ if(r==='kdp'&&D.fastRights!==true)return toast('Confirm sample rights first.')
  let m={...structuredClone(paths[r].defaults),versions:[],route:D.fastProvider,quickBrief:D.fastBrief,seconds:'75',duration:'30',terms:true}
  const brand=D.fastBrand?.trim()||'Example Studio'
  if(r==='agency')Object.assign(m,{client:brand,opening:'Ready for a closer look?',goal:D.fastBrief,offer:'Find out more',style:'Cinematic',proposal:D.fastBrief})
@@ -714,7 +714,7 @@ function directorAction(k,i){
  if(k==='xRefund'){b.signed=false;b.active=false;b.refund=true;b.credential='Missing credential';b.rights=false}
  if(k==='xGenerate'){
  if(!b.active||!b.signed||b.saved)return
- if(!b.rights)return toast('Confirm sample rights.')
+ if(b.rights!==true)return toast('Confirm sample rights.')
  if(b.credential!=='Sample customer key')return toast('Choose the sample key before generating.')
  b.saved={genre:b.genre,book:books[b.genre][0],angle:b.angle,formats:['Landscape','Portrait'],copy:books[b.genre][3]+' '+books[b.genre][0]+' · Read a sample',simulation:true}
  }
