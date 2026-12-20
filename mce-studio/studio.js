@@ -2,7 +2,7 @@
 'use strict'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const menus={
- 'Workspace':['home|⌂|Command Centre','projects|▦|Projects','tour|?|Walkthroughs'],
+ 'Workspace':['home|⌂|Command Centre','team|◇|Decisions','engine|◉|Production engine','projects|▦|Projects','tour|?|Walkthroughs'],
  'Revenue studios':['agency|◈|Agency Studio','drama|◐|MicroDrama Studio','kdp|▥|KDP Studio','buyer|↳|Buyer rehearsal','pack|▤|Video Pack Studio'],
  'Creative':['lab|✧|Creative Lab','create|＋|Create video','tools|✣|Production tools'],
  'Production':['edit|▷|Production editor','library|▤|Library','review|✓|Review centre','jobs|≋|Render queue','delivery|↗|Delivery'],
@@ -119,7 +119,7 @@ function brief(){
 function shotFields(){
  let s=p.shots[p.index],sf=(k,t,o)=>field('s.'+k,t,s[k],o)
  return `<div class="row"><h2>Shot ${p.index+1}</h2>${tag(s.ok?'Approved':'Take '+(s.take+1),s.ok?'mint':'')}</div>`+sf('dir','Shot direction','area')+sf('voiceLine','Spoken line')+sf('sound','Audio intention',['Dialogue','Ambient sound','Intentional silence'])+sf('t','Caption')+(p.sponsored?sf('placement','Sponsor placement / disclosure'):'')+routeInfo()+sf('sec','Seconds',Array.from({length:15},(_,i)=>String(i+1)))+
- (p.stage===4?sf('source','Planned source',providers)+`<div class="row">${btn('replace','Replace asset')}${btn('take','Try another take')}</div>`:'')+
+ (p.stage===4?btn('eOpen:4','Change shot provider','sel')+`<div class="row">${btn('replace','Replace asset')}${btn('take','Try another take')}</div>`:'')+
  `<div class="actions">${btn('approveShot',s.ok?'Reopen shot':'Approve shot ✓','hot')}${btn('left','← Earlier')}${btn('right','Later →')}${btn('add','＋ Shot')}${btn('remove','Remove')}</div>`
 }
 function editorPanel(){
@@ -135,12 +135,12 @@ function editorPanel(){
  }}
 function editor(){
  let z=p.stage
- return head(p.title,p.type+'   /   '+p.brand,btn('duplicate','Duplicate')+btn('snapshot','Save version'))+
+ return head(p.title,p.type+'   /   '+p.brand,btn('eOpen:0','Production engine','sel')+btn('duplicate','Duplicate')+btn('snapshot','Save version'))+
  `<div class="row">${tabsHTML(modes,modes.indexOf(p.mode),'mode')}${btn('history','Version history','sp small plain')}</div>`+
  `<div class="tabs">${stages.map((t,i)=>btn('stage:'+i,`${i+1} ${t} ${badge([1,2,1,1,1,2,1,1,1][i])}`,i===z?'sel':'plain')).join('')}</div>`+
  (p.mode==='Automated'?`<article><div class="row"><div><h2>BotKindAI production run</h2><p>${esc(p.run||'Review the workflow and its approval stops before starting.')}</p></div>${link('flow','Edit workflow','sp')}${btn('run',p.step?'Approve & continue':'Start simulation','hot')}</div>${progress(p.step,D.flow.length)}</article><br>`:'')+
  `<div class="cols"><div><article><div class="row">${tag('Illustrative preview','orange')}<small>${duration()}s · ${p.ratio}</small>${btn('play','▷ Play','small sp')}</div>${screen()}${strip()}<p>Choose a shot to inspect it. Playback uses silent illustrations.</p>${p.type==='Video pack'?link('pack','Open batch studio →'):''}</article>
- ${p.mode==='Expert'?`<article><h2>Production controls</h2>${pf('provider','Provider',providers)}${pf('prompt','Model instructions','area')}${pf('actor','Character lock',['Mira','Jon','Sol','None'])}${pf('place','Location',['Lakeside','City','Mountain lodge','Harbor'])}${pf('seed','Seed')}${pf('budget','Sample budget (USD)','number')}${link('providers','Provider settings')}</article>`:''}</div>
+ ${p.mode==='Expert'?`<article><h2>Production controls</h2>${btn('eOpen:0',esc(route22(setup22(p).video))+' →','sel')}${pf('prompt','Model instructions','area')}${pf('actor','Character lock',['Mira','Jon','Sol','None'])}${pf('place','Location',['Lakeside','City','Mountain lodge','Harbor'])}${pf('seed','Seed')}${link('providers','Provider settings')}</article>`:''}</div>
  <article><div class="eyebrow">Step ${z+1} of 9</div><h2>${stages[z]}</h2>${p.mode==='Guided'?`<p>${guided[z]}</p>`:''}${editorPanel()}<hr><div class="row">${z?btn('stage:'+(z-1),'← Back'):link('projects','All projects')}${z<8?btn(z===2?'build':'stage:'+(z+1),'Next · '+stages[z+1]+' →','hot sp'):link('jobs','Queue →','sp')}</div></article></div>`
 }
 const progress=(a,b)=>`<div class="bar"><i style="width:${100*a/b}%"></i></div>`
@@ -166,7 +166,7 @@ function manager(){
  obj[n]??={}
  const o=obj[n],key=(worker?'workers':'config')+'.',f=(k,t,opts)=>field(key+k,t,o[k],opts)
  const desc=['Import licensed images, clips and audio','Procedural background and caption studies','Model selection and job tracking','Video generation and editing','Artwork and storyboard references','Voice and songs','Presenter footage','Assembly and distribution','Premium presenter production','Voice, music and effects','Campaign websites']
- return head(worker?'BotKindAI workers':'Provider centre',worker?'Set the responsibilities and limits of each worker.':'Interface preview only. No credentials are accepted or connections made.')+`<div class="cols"><article>${items.map((t,i)=>line(t,worker?(obj[i]?.policy||'Manual review'):desc[i],btn((worker?'worker:':'provider:')+i,n===i?'Selected':'Configure',n===i?'sel small':'small'))).join('')}</article><article><h2>${a} ${badge(worker?3:n<2?0:2)}</h2>${worker?f('policy','Review policy',['Manual review','Pause on exceptions','Always pause'])+f('source','Preferred tool',providers)+f('instructions','Instructions','area')+f('limit','Sample job limit','number')+btn('workerTest','Simulate task','hot')+' '+link('flow','Workflow designer'): `<p>${desc[n]}</p>${tag(n<2?'Available in private build':'Connection unverified','orange')}${f('path','Route',['Manual','Direct BYOK','MCP','External editor'])}${f('model','Model preference',['Quality first','Fast draft','Balanced'])}${f('limit','Illustrative spend ceiling','number')}${f('enabled','Include in simulated routing ','check')}${btn('test','Preview capability check','hot')} ${btn('useProvider','Select in Expert')}`}<p>${esc(o.result)}</p></article></div>`
+ return head(worker?'BotKindAI workers':'Provider centre',worker?'Set the responsibilities and limits of each worker.':'Interface preview only. No credentials are accepted or connections made.')+`<div class="cols"><article>${items.map((t,i)=>line(t,worker?(obj[i]?.policy||'Manual review'):desc[i],btn((worker?'worker:':'provider:')+i,n===i?'Selected':'Configure',n===i?'sel small':'small'))).join('')}</article><article><h2>${a} ${badge(worker?3:n<2?0:2)}</h2>${worker?f('policy','Review policy',['Manual review','Pause on exceptions','Always pause'])+f('source','Preferred tool',providers)+f('instructions','Instructions','area')+f('limit','Sample job limit','number')+btn('workerTest','Simulate task','hot')+' '+link('flow','Workflow designer'): `<p>${desc[n]}</p>${tag(n<2?'Available in private build':'Connection unverified','orange')}${f('path','Route',['Manual','Direct BYOK','MCP','External editor'])}${f('model','Model preference',['Quality first','Fast draft','Balanced'])}${f('limit','Illustrative spend ceiling','number')}${f('enabled','Include in simulated routing ','check')}${btn('test','Preview capability check','hot')} ${btn('useProvider','Use in engine')}`}<p>${esc(o.result)}</p></article></div>`
 }
 function business(){
  const l=D.leads[D.lead]
@@ -179,6 +179,8 @@ function business(){
 }
 function page(){
  switch(route){
+ case 'engine':return panel22()
+ case 'team':return teamPanel22()
  case 'home':return commandCentre()
  case 'buyer':return customer()
  case 'agency':case 'drama':case 'kdp':return studioV2()
@@ -191,19 +193,19 @@ function page(){
  case 'pack':return pack()
  case 'library':return library()
  case 'flow':return flow()
- case 'workers':case 'providers':return manager()
+ case 'workers':case 'providers':return jump22()+manager()
  case 'clients':case 'crm':case 'orders':case 'insights':return business()
  case 'review':return head('Review centre','Open a cut to check its shots, request revisions or approve delivery.')+`<article><h2>Awaiting approval</h2>${reviewList()}</article><article><h2>Approved</h2>${D.projects.map((x,j)=>x.approved?line(x.title,'Ready to export',btn('export:'+j,'Export →')):'').join('')||'<p>No approved cuts yet.</p>'}</article>`
  case 'jobs':case 'delivery':return queueView()
  case 'settings':return head('Administration','Superuser preview • sample preferences only.')+`<div class="cols"><article><h2>Workspace</h2>${field('settings.name','Display name',D.settings.name||'Studio operator')}${field('settings.role','Default collaborator role',D.settings.role,['Reviewer','Editor','Operator'])}${field('settings.limit','Monthly budget warning (sample USD)',D.settings.limit,'number')}${field('settings.qa','Ask for final review ','check')}${link('providers','Provider settings')} ${link('workers','Workers')}</article><article><h2>Prototype controls</h2><p>All sample changes stay in your browser. This public preview cannot accept client files or keys. It has no connection to production.</p>${btn('status','Toggle development status')}${line('Walkthrough feedback',Object.keys(D.notes).length+' screens annotated',btn('notes','Open'))}<div class="actions">${btn('download','Download feedback')}${btn('reset','Reset demo')}</div></article></div>`
- case 'tour':return head('Three commercial walkthroughs','Start in a studio and follow the numbered steps.')+missionCards()+section('Individual workflow exercises')+head('Superuser walkthroughs','Choose a scenario to create a working sample. Use Feedback to flag changes before implementation.')+`<div class="tiles">${journeys.map(([t,d,h],i)=>btn('journey:'+i,`<div class="cover">${art(i)}${tag('0'+(i+1))}</div><section><h3>${t}</h3><p>${d}</p><small>${h}</small><div class="actions"><span class="tag orange">Start walkthrough →</span></div></section>`,'card')).join('')}</div>`
+ case 'tour':return jump22()+head('Three commercial walkthroughs','Start in a studio and follow the numbered steps.')+missionCards()+section('Individual workflow exercises')+head('Superuser walkthroughs','Choose a scenario to create a working sample. Use Feedback to flag changes before implementation.')+`<div class="tiles">${journeys.map(([t,d,h],i)=>btn('journey:'+i,`<div class="cover">${art(i)}${tag('0'+(i+1))}</div><section><h3>${t}</h3><p>${d}</p><small>${h}</small><div class="actions"><span class="tag orange">Start walkthrough →</span></div></section>`,'card')).join('')}</div>`
  }}
 function render(){
  initV2();upgrade()
  route=location.hash.slice(1)||'home';if(!nav.some(x=>x[0]===route))route='home'
  if(keys.includes(route))D.tour=-1
  p=D.projects[D.id];p.genre??=(options[p.type]||['Cinematic'])[0];p.script??=p.lines.join('\n');p.shots.forEach(x=>{x.sec=String(x.sec);x.source??='Motion studies';x.sound??=x.t?'Dialogue':'Ambient sound';x.voiceLine??=x.t})
- $('aside').innerHTML=`<div class="brand"><i></i><div>MCE <span>Studio</span> <small>v2.1</small></div></div>${Object.entries(menus).map(([title,items])=>`<h4>${title}</h4>`+items.map(v=>{const [k,icon,n]=v.split('|');return link(k,`<b>${icon}</b>${n}`,k===route?'sel':'')}).join('')).join('')}<hr>${btn('notes','✎ Feedback','plain')}`
+ $('aside').innerHTML=`<div class="brand"><i></i><div>MCE <span>Studio</span> <small>v2.2</small></div></div>${Object.entries(menus).map(([title,items])=>`<h4>${title}</h4>`+items.map(v=>{const [k,icon,n]=v.split('|');return link(k,`<b>${icon}</b>${n}`,k===route?'sel':'')}).join('')).join('')}<hr>${btn('notes','✎ Feedback','plain')}`
  $('header').innerHTML=`${btn('menu','☰','mobile')}<span class="tag orange">PROTOTYPE</span><span class="wide muted">Superuser &nbsp; / &nbsp; ${esc(nav.find(x=>x[0]===route)[2])}</span><div class="sp"></div>${link('tour','Walkthroughs','plain')}${btn('status','Status '+(D.show?'on':'off'),D.show?'sel':'')}${btn('notes','Feedback','wide plain')}<span class="avatar">S</span>`
  $('main').innerHTML=(D.show?`<div class="row head">${picks.map((_,i)=>badge(i)).join('')}<small>Private build status · All actions here are simulated.</small></div>`:'')+(D.tour>=0&&route!=='tour'?`<article class="row head"><div><b>${journeys[D.tour][0]} walkthrough</b><p>${journeys[D.tour][2]}</p></div>${btn('endtour','End tour','small sp')}</article>`:'')+backV2()+page()+`<div class="foot">MCE Studio · Interactive design preview · Fictional data only · No live generation, sending or billing. Changes stay on this device.</div>`
  document.title='MCE Studio · '+nav.find(x=>x[0]===route)[2];save()
@@ -223,7 +225,7 @@ function update(e){
  if(parent&&currentJob(D.v2[parent])){let m=D.v2[parent];m.batchKey=p.batchKey=parent+'-'+Date.now();m.done=m.done.filter(j=>j<3);delete m.buyer;delete m.saved}
  }
  if(scope==='m'){changeV2(k);save();return}
- if(scope==='s')o.ok=false
+ if(scope==='p'||scope==='s')delete p.team22; if(scope==='s')o.ok=false
  if(scope==='s'||scope==='p'&&!['review','qa','format','res','copy','post'].includes(k)){p.approved=false;p.qa=false;if(['personal','format'].includes(k))delete D.batch}
  if(scope==='D'&&k==='count')delete D.batch
  save()
@@ -246,10 +248,11 @@ const noteKey=()=>D.v2[route]?.stage!=null?route+' / '+paths[route].steps[D.v2[r
 
 
 function action(k,i){
+ if(/^e[A-Z]/.test(k))return do22(k,i)
  if(k.startsWith('x'))return directorAction(k,i)
  if(k.startsWith('v2'))return actV2(k,i)
  const s=p.shots[p.index],d=$('dialog'),l=D.leads[D.lead],q=D.queue[i]
- const invalidate=()=>{p.approved=false;p.qa=false;let parent=keys.find(n=>D.v2[n].project===D.id)
+ const invalidate=()=>{delete p.team22;p.approved=false;p.qa=false;let parent=keys.find(n=>D.v2[n].project===D.id)
  if(parent&&currentJob(D.v2[parent])){let m=D.v2[parent];m.batchKey=p.batchKey=parent+'-'+Date.now();m.done=m.done.filter(j=>j<3);delete m.buyer;delete m.saved}}
  const advance=z=>{p.stage=z;scrollTo(0,0)}
  switch(k){
@@ -267,7 +270,7 @@ function action(k,i){
  case 'export':return edit(i,8)
  case 'journey':D.tour=i;if(i===5){D.filter='All';D.lead=0;return go('clients')}if(i===6)return go('flow');return start(i)
  case 'endtour':D.tour=-1;return go('tour')
- case 'duplicate':{let x=structuredClone(p);delete x.batchKey;x.title+=' • Copy';x.approved=false;x.qa=false;x.step=0;x.run='';D.id=D.projects.push(x)-1;toast('Editing a separate copy');break}
+ case 'duplicate':{let x=structuredClone(p);delete x.batchKey;delete x.team22;x.title+=' • Copy';x.approved=false;x.qa=false;x.step=0;x.run='';D.id=D.projects.push(x)-1;toast('Editing a separate copy');break}
  case 'snapshot':D.history.unshift({id:D.id,time:new Date().toLocaleString(),data:structuredClone(p)});toast('Snapshot saved locally');break
  case 'history':return popup('Saved versions',D.history.map((x,j)=>x.id===D.id?line(x.data.title,x.time,btn('restore:'+j,'Open as copy')):'').join('')||'<p>Use Save version to keep a snapshot. Changes also save automatically.</p>')
  case 'restore':D.id=D.projects.push(structuredClone(D.history[i].data))-1;delete D.projects[D.id].batchKey;d.close();break
@@ -285,7 +288,7 @@ function action(k,i){
  case 'approveShot':s.ok=!s.ok;invalidate();break
  case 'take':s.take++;s.ok=false;invalidate();break
  case 'replace':return popup('Choose sample footage',`<div class="cols block">${assets.map((n,j)=>card('pick:'+j,n,'Replace shot '+(p.index+1),j,'Select')).join('')}</div>`)
- case 'pick':s.asset=i;s.source='Manual import';s.override=true;s.ok=false;invalidate();d.close();break
+ case 'pick':s.asset=i;s.engine=spec22(p,'video','Manual import');s.source='Manual import';s.override=true;s.ok=false;invalidate();d.close();break
  case 'left':case 'right':{let j=p.index+(k==='left'?-1:1);if(!p.shots[j])return toast('Already at the edge');p.shots.splice(p.index,1);p.shots.splice(j,0,s);p.index=j;invalidate();break}
  case 'add':if(p.shots.length>=12)return toast('12-shot preview limit');p.index=p.shots.push({...s,t:'New shot',ok:false})-1;invalidate();break
  case 'remove':if(p.shots.length===1)return toast('Keep one shot');p.shots.splice(p.index,1);p.index=0;invalidate();break
@@ -327,7 +330,11 @@ function action(k,i){
  case 'worker':D.worker=i;break
  case 'test':D.config[D.provider].result='Simulation only · '+(D.provider<2?'Local source available':'Live connection and usage rights still require verification.');break
  case 'workerTest':D.workers[D.worker].result='Sample task prepared • '+(D.workers[D.worker].policy||'Manual review');break
- case 'useProvider':p.mode='Expert';p.provider=providers[D.provider];return edit(D.id,4)
+ case 'useProvider':{
+ const t=providers[D.provider],task=t==='Artistly'?'image':t==='Videosly'?'publish':['CloneVoice','ElevenLabs'].includes(t)?'audio':'video'
+ const r=spec22(p,task,t)
+ if(r.tool!==t&&!(t==='VideoExpress'&&r.tool==='VideoExpress 3.5'))return toast('Unavailable for this project or task')
+ if(D.config[D.provider]?.path==='Manual'&&r.via==='MCP')r.via='Manual';setup22(p)[task]=r;sync22(task);D.task22=task;return go('engine')}
  case 'hold':D.flow[i].hold=!D.flow[i].hold;resetRuns();break
  case 'up':case 'down':{let j=i+(k==='up'?-1:1);if(!D.flow[j])return toast('Already at the edge');D.flow.splice(j,0,D.flow.splice(i,1)[0]);resetRuns();break}
  case 'deleteStep':if(D.flow.length===1)return toast('Keep one step');D.flow.splice(i,1);resetRuns();break
@@ -371,7 +378,7 @@ function missionCards(){return `<div class="missions">${keys.map(k=>{
 const cash=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
 function commandCentre(){
  const a=D.v2.agency,b=D.v2.drama
- return head('Command Centre','Choose a business outcome or return to an active cut.',link('plan','Launch roadmap')+link('create','＋ New video','hot'))+fastPanel()+missionCards()+
+ return head('Command Centre','Choose a business outcome or return to an active cut.',link('plan','Launch roadmap')+link('create','＋ New video','hot'))+jump22()+fastPanel()+missionCards()+
  `<div class="mast"><div><small>Monthly proposal · sample</small><strong>${cash(a.monthly)}</strong></div><div><small>Series proposal · sample</small><strong>${cash(b.model==='Original IP'?0:b.fee)}</strong></div><div><small>Awaiting review</small><strong>${D.projects.filter(x=>!x.approved).length}</strong></div><div><small>Pending renders</small><strong>${D.queue.filter(x=>!x.done).length}</strong></div>${link('insights','Model profitability →','small')}</div>
  <div class="split"><div><h2>Current project</h2><div class="hero block">${art(p.i)}<div><div class="eyebrow">${esc(p.type)}</div><h1>${esc(p.title)}</h1><p>${esc(p.brand)} · ${p.shots.length} shots · ${p.ratio}</p><div class="row">${link('edit','Resume '+stages[p.stage].toLowerCase()+' →','hot')}${btn('play','▷ Preview','plain')}</div></div></div></div><div class="review"><div class="row"><h2>Review queue</h2>${link('review','View all →','sp plain small')}</div>${reviewList(4)}</div></div>`+section('Recent projects',link('projects','View all →','plain small'))+projectCards(D.projects.map((_,i)=>i).reverse().slice(0,3))}
 function toolsV2(){
@@ -381,13 +388,14 @@ function toolsV2(){
 const roadmapRows=[
  ['Now','Validate the three workflows','Walk through all three studios. Record launch essentials and friction using Feedback.','tour'],
  ['Shared production','From brief to approved cut','Creative direction, provider tests, voices, continuity, rights, editing, recovery and cost tracking.','tools'],
+ ['First job','Supervised BotKindAI','Set the budget, approve the storyboard, resolve a timeout and review the master.','team'],
  ['Agency launch','Sell a creative test','One reviewed commercial, variants, a pitch and a recurring offer. Use manual fulfillment until demand is proven.','agency'],
  ['Agency launch','Pilot a sponsored series','One 60–90 second pilot, a second-episode continuity check, sponsor review and cost per episode.','drama'],
  ['Parallel launch','Buyer platform & KDP','Verify purchases and restoration, produce all four genres, test both exports and every sold upgrade.','kdp'],
  ['Repeatable service','Customer packs & renewals','Two brands × two formats. Verify personalization time and prevent brand leakage.','pack'],
  ['Expansion','Season production & new products','Extend proven workflows to original series, MicroDrama Studio, lessons and independent software families.','create'],
- ['Maturity','Delegate recurring production','Worker permissions, retry limits, human approval, measured quality and profit per oversight hour.','workers']]
-function planV2(){return head('Launch roadmap','Visual sequence for review. Status labels describe the private application.')+`<article>${roadmapRows.map(([phase,t,d,k],i)=>line(t,phase+' · '+d,link(k,'Explore →','small'),`<span class="step">${i+1}</span>`)).join('')}</article>`}
+ ['Maturity','Expand unattended production','Worker permissions, retry limits, human approval, measured quality and profit per oversight hour.','workers']]
+function planV2(){return head('Launch roadmap · v2.2','Visual sequence for review. Status labels describe the private application.')+`<article>${roadmapRows.map(([phase,t,d,k],i)=>line(t,phase+' · '+d,link(k,'Explore →','small'),`<span class="step">${i+1}</span>`)).join('')}</article>`}
 function backV2(){
  if(!['edit','jobs','delivery','review'].includes(route))return ''
  const k=keys.find(k=>D.v2[k].project===D.id)
@@ -442,7 +450,7 @@ function producePanel(k,m){
  (k==='agency'?f2(m,'duration','Spot length',['15','30','60'])+note('Campaign variants','Use Duplicate in the editor to compare openings and formats.'):'')+
  f2(m,'route','Production route',['Direct BYOK','Ponna workflow','Commercial provider','Manual import'].filter(v=>k!=='kdp'||!['Ponna workflow','Commercial provider'].includes(v)))+
  f2(m,'quality','Model priority',['Best available quality','Fast draft','Low cost'])+estimateBox(m,k)+
- note('Example routing only',({'Direct BYOK':'Customer-selected model → narration → shared renderer','Ponna workflow':'Artistly → VideoExpress → Videosly','Commercial provider':'Synthesys → ElevenLabs → shared renderer','Manual import':'Approved media → shared renderer'})[m.route||'Direct BYOK'])+
+ note('Starting preset • fine-tune in Production engine after building your cut',({'Direct BYOK':'Customer-selected model → narration → shared renderer','Ponna workflow':'Artistly → VideoExpress → Videosly (publishing)','Commercial provider':'Synthesys → ElevenLabs → shared renderer','Manual import':'Approved media → shared renderer'})[m.route||'Direct BYOK'])+
  (x?note('Current cut',x.title+' · '+(job?'Preview ready':x.approved?'Approved • queue the render':'In review')):'')+
  `<div class="actions">${btn('v2produce',x?'Resume editor →':'Build sample cut →','hot')}${x?btn('v2rebuild','Create fresh version')+link('jobs','Render queue'):''}</div>`+
  (job?note('Output ready',job.format):'')
@@ -651,7 +659,7 @@ function deliveryStatus(m){
  return q?note('Campaign status',stageName(q))+(q.accepted?'':link('delivery','Review delivery →')):''
 }
 function routeInfo(){
- return note('Planned source · '+p.shots[p.index].source,'All visuals here are sample artwork. Provider execution is unavailable. Change a shot source independently or select a project provider in Expert.')
+ return note('Shot '+(p.index+1)+' • '+route22(p.shots[p.index].engine||setup22(p).video),'Illustrative only • no provider calls.')+(p.stage===4?'':btn('eOpen:4','Change shot provider','sel'))
 }
 
 
@@ -734,5 +742,174 @@ function upgrade(){
  D.v21=true
 }
 
+
+
+// v2.2 • local demonstration only
+const video22=['VideoExpress 3.5','Direct API','Synthesys','Manual import','Motion studies']
+const tasks22={
+ video:['Video generation',video22],image:['Reference images',['Artistly','Direct API','Manual import']],
+ audio:['Narration',['ElevenLabs','CloneVoice','Direct API','Manual import']],
+ publish:['Publishing',['Manual export','Videosly']]
+}
+const api22={video:['Veo · demo','Kling · demo','Wan · demo'],audio:['Speech A','Speech B'],image:['Image A','Image B']}
+const drivers22=['MCP','Muse • browser','Grok Bot • browser','Manual']
+const fee22={'VideoExpress 3.5':2,'Direct API':4,Synthesys:6,Artistly:1,ElevenLabs:2,CloneVoice:1,Videosly:0}
+const local22=t=>/Manual|Motion/.test(t)
+const money22=n=>'$'+n.toFixed(2)
+function tools22(x,t){
+ const list=tasks22[t][1]
+ return x.origin==='kdp'||x.type==='Book trailer'?list.filter(v=>v==='Direct API'||v.startsWith('Manual')):list
+}
+function models22(t){return [...(api22[t]||[]),...(D.custom22?.[t]||[])]}
+function spec22(x,t,tool){
+ const a=tools22(x,t)
+ if(tool==='VideoExpress')tool='VideoExpress 3.5'
+ if(!a.includes(tool))tool=a.includes('Direct API')?'Direct API':a[0]
+ return {tool,via:tool==='Direct API'||['Synthesys','ElevenLabs'].includes(tool)?'Direct API':local22(tool)?'Local':'MCP',model:tool==='Direct API'?models22(t)[0]:''}
+}
+function setup22(x){
+ if(!x.engines){
+ x.engines={video:spec22(x,'video',x.provider),audio:spec22(x,'audio','Manual import'),image:spec22(x,'image','Manual import'),publish:spec22(x,'publish','Manual export'),priority:'Profit per oversight hour',res:'720p',cap:0,fallback:'Ask me'}
+ for(const s of x.shots)if(s.override)s.engine=spec22(x,'video',s.source)
+ }
+ return x.engines
+}
+function route22(r){return [r.tool,r.model,r.via!==r.tool?r.via:''].filter(Boolean).join(' · ')}
+function cost22(r){
+ if(r.tool==='Direct API'&&!api22.video.concat(api22.image,api22.audio).includes(r.model))return null
+ return (fee22[r.tool]||0)+(r.tool==='Direct API'&&r.model===api22.video[1]?1:0)
+}
+function quote22(x){
+ const a=setup22(x),fees=[a.audio,a.image,a.publish,...x.shots.map(s=>s.engine||a.video)].map(cost22)
+ return fees.includes(null)?null:fees.reduce((u,v)=>u+v,0)
+}
+function hold22(x){
+ const q=quote22(x)
+ return q===null?'Unknown price • confirm a quote':q>x.engines.cap?'Over ceiling • adjust plan or limit':'Within sample ceiling'
+}
+function select22(k,title,v,list){return '<label>'+esc(title)+'<select data-engine="'+k+'">'+list.map(a=>'<option '+(a===v?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select></label>'}
+function input22(k,title,v){return '<label>'+esc(title)+'<input type="number" min="0" max="10000" step="0.5" data-engine="'+k+'" value="'+v+'"></label>'}
+function sync22(t){
+ const a=setup22(p)
+ p.provider=a.video.tool
+ for(const s of p.shots){
+ s.override=!!s.engine
+ if(t==='shot'?s===p.shots[p.index]:t!=='video'||!s.engine)s.ok=false
+ s.source=(s.engine||a.video).tool
+ }
+ p.approved=p.qa=false;p.run='';p.step=0;delete D.batch
+ const parent=keys.find(k=>D.v2[k].project===D.id)
+ if(parent&&currentJob(D.v2[parent])){const m=D.v2[parent];m.batchKey=p.batchKey=parent+'-'+Date.now();m.done=m.done.filter(i=>i<3);delete m.buyer;delete m.saved}
+ if(p.team22)p.team22.rights=false;if(p.team22?.step>0){p.team22.step=0;p.team22.log.push('Plan changed • review again')}
+}
+function panel22(){
+ const a=setup22(p),s=p.shots[p.index],t=D.task22||'video',task=t==='shot'?'video':t
+ const r=t==='shot'?s.engine||a.video:a[t],q=quote22(p),price=cost22(r)
+ const via=r.tool==='Direct API'?['Direct API']:local22(r.tool)?['Local']:['Synthesys','ElevenLabs'].includes(r.tool)?['Direct API',...drivers22]:drivers22
+ const options=tools22(p,task)
+ return head('Production engine',p.title+'  /  '+p.shots.length+' shots',link('edit','Return to editor')+link('team','Review decisions →','hot'))+
+ '<article class="pilot22">'+select22('project','Active project',(D.id+1)+' · '+p.title,D.projects.map((x,i)=>(i+1)+' · '+x.title))+
+ '<div><small>Sample total · USD</small><h2>'+(q===null?'Quote needed':money22(q))+'</h2></div><div><small>Budget check</small><b>'+hold22(p)+'</b></div></article>'+
+ '<div class="tabs">'+Object.keys(tasks22).concat('shot').map((k,i)=>btn('eTask:'+i,k==='shot'?'Shot '+(p.index+1):tasks22[k][0],t===k?'sel':'plain')).join('')+'</div>'+
+ '<div class="cols"><div><article><div class="eyebrow">'+(t==='shot'?'Shot override':task==='video'?'Project default':'Shared production step')+'</div><h2>'+tasks22[task][0]+'</h2>'+
+ (t==='shot'?select22('shot','Choose shot',String(p.index+1),p.shots.map((_,i)=>String(i+1)))+(s.engine?btn('eReset','Use project default','small'):'<small>Inherits project video until you change a setting.</small>'):'')+
+ select22('tool','Provider',r.tool,options)+select22('via','Connection or operator',r.via,via)+
+ (r.tool==='Direct API'?select22('model','Model and version',r.model,models22(task))+'<div class="row"><input id="custom22" maxlength="64" placeholder="Provider / model / version" aria-label="Add model name">'+btn('eModel','Add sample model','small')+'</div><small>Labels only. Never enter API keys or client data.</small>':'')+
+ note(local22(r.tool)?'Local workflow':'Connection unverified',route22(r)+' • '+(price===null?'Unpriced':money22(price)+(task==='video'?' per shot':' per project')))+
+ '<details><summary>Compare sample costs</summary>'+options.map(v=>{let opt=spec22(p,task,v);return v==='Direct API'?models22(task).map(model=>{let c=cost22({...opt,model});return line(model,c===null?'Quote needed':money22(c))}).join(''):line(v,money22(cost22(opt)))}).join('')+'</details>'+
+ '<p>Fictional costs and model names for comparison. No account discovery or live execution.</p>'+
+ (p.type==='Book trailer'||p.origin==='kdp'?note('KDP buyer independence','Direct API or manual assets only. No Ponna dependency.'):'')+
+ '</article><article><h2>Production policy</h2>'+select22('priority','Optimize for',a.priority,['Profit per oversight hour','Premium quality','Fast draft','Lowest spend'])+select22('res','Target resolution',a.res,['720p','1080p'])+input22('cap','Sample spending ceiling (USD)',a.cap)+select22('fallback','If a tool fails',a.fallback,['Ask me','Manual handoff','Switch worker after review'])+'<p>Policies guide this rehearsal. Changes never authorize real charges.</p></article></div>'+
+ '<div><article><h2>Production plan</h2>'+line('Reference images',route22(a.image))+line('Project video',route22(a.video),btn('eTask:0','Edit','small'))+
+ p.shots.map((v,i)=>line('Shot '+(i+1)+(v.engine?' • override':''),route22(v.engine||a.video),btn('eShot:'+i,'Edit','small'),thumb(v.asset??p.i))).join('')+
+ line('Voice',route22(a.audio),btn('eTask:2','Edit','small'))+line('Assembly','FFmpeg · '+a.res)+line('Publishing',route22(a.publish),btn('eTask:3','Edit','small'))+
+ '<small>One video fee per shot plus shared steps. Sample amounts exclude subscriptions and labour.</small></article>'+
+ '<article><h2>Reusable presets</h2><p>Save tools, policy and shot overrides by position. Applying a preset keeps this project’s spending ceiling.</p><input aria-label="Preset name" id="preset22" maxlength="36" placeholder="e.g. Premium commercial">'+btn('eSave','Save preset','sel')+
+ (D.presets22||[]).map((v,i)=>line(v.name,v.kdp?'Book campaign':'Internal studio',(v.kdp===(p.type==='Book trailer'||p.origin==='kdp')?btn('eApply:'+i,'Apply','small'):'')+btn('eRemove:'+i,'Delete','small plain'))).join('')+'</article></div></div>'
+}
+
+function teamState(x){return x.team22??={step:0,rights:false,log:[],minutes:0}}
+const stops22=['Review direction & budget','Run production','Resolve timeout','Review master','Approve release','Review renewal','Draft saved']
+function jump22(){const a=setup22(p),j=teamState(p)
+ return '<article class="pilot22"><div><div class="eyebrow">BotKindAI • Decisions</div><h2>'+stops22[j.step]+'</h2><small>'+esc(p.title)+' · '+esc(route22(a.video))+'</small></div>'+link('engine','Choose production tools')+link('team','Open decision →','hot')+'</article>'}
+function teamPanel22(){
+ const a=setup22(p),j=teamState(p),i=j.step,q=quote22(p),book=p.type==='Book trailer'||p.origin==='kdp',series=p.type==='MicroDrama'
+ const specialty=book?'Book rights, cover fidelity, genre and two formats for one allowance':series?'Sponsor terms, placement, voice, cast and episode continuity':'Claims, brand, opening hook, captions and call to action'
+ const actions=[
+ note('Creative direction',p.brief)+note('Storyboard',p.shots.map((x,n)=>(n+1)+'. '+x.dir).join(' • '))+
+ '<label><input data-engine="rights" type="checkbox" '+(j.rights?'checked':'')+'> Sample rights and brief reviewed</label>'+btn('eNext','Approve direction & ceiling','hot'),
+ note('Ready to simulate','Visuals, voice and graphics can run together. Try a timeout to rehearse recovery.')+btn('eNext','Run sample production','hot')+btn('eFail','Simulate timeout'),
+ note('Paused • '+a.fallback,'Shot 1 timed out. Other assets are preserved. Check the original request before retrying.')+(j.checked?note('No output or charge found','Choose one recovery method. No duplicate dispatch.')+select22('replacement','Replacement worker',j.replacement||'Manual handoff',book?['Manual handoff','API operator']:['Manual handoff','Muse','Grok Bot','API operator'])+btn('eRecover','Resume shot 1 only','hot'):btn('eCheck','Check original request','hot')),
+ note('Quality review',specialty)+screen(0)+btn('eNext','Approve sample master','hot')+btn('eRevise','Return shot 1 for revision'),
+ note('Release review', (book?'Landscape and portrait':series?'Pilot and continuity sample':'Master and alternate opening')+' • '+route22(a.publish)+' • no files sent')+btn('eNext','Simulate release approval','hot'),
+ note('Follow-up',book?'Prepare another book promotion.':series?'Prepare a three-episode proposal.':'Prepare a monthly refresh. No revenue recorded.')+btn('eNext','Create draft only','hot'),
+ note('Draft saved',j.draft||'Ready for review')
+ ]
+ return head('BotKindAI decisions','Supervised walkthrough • fictional jobs and costs only',link('engine','Change tools')+link('edit','Review cut'))+
+ select22('project','Active project',(D.id+1)+' · '+p.title,D.projects.map((x,i)=>(i+1)+' · '+x.title))+
+ '<div class="cols"><div><article><div class="eyebrow">Step '+(i+1)+' of 7</div><h2>'+stops22[i]+'</h2>'+progress(i,6)+note(hold22(p),(q===null?'Unknown':money22(q))+' estimated / '+money22(a.cap)+' ceiling')+(i===0?input22('cap','Adjust rehearsal ceiling (USD)',a.cap):'')+
+ '<div class="team22">'+actions[i]+'</div></article><article><h2>Decision history</h2>'+(j.log.map(v=>line(v,'')).join('')||'<p>Waiting for first approval.</p>')+btn('eRestart','Restart rehearsal','small')+'</article></div>'+
+ '<div><article><h2>Team handoffs</h2>'+line('Research & creative','Brief → storyboard',tag(i?'Approved':'Review'))+line('Visual production',p.shots.map((s,n)=>(n+1)+' · '+route22(s.engine||a.video)).join(' / '),tag(i===2?'Paused':i>=3?'Ready':'Planned'))+line('Voice & graphics',route22(a.audio)+' / '+route22(a.image),tag(i>=2?'Ready':'Planned'))+line('Edit & quality',specialty,tag(i>=4?'Approved':'Pending'))+line('Delivery',route22(a.publish),tag(i>=5?'Simulated':'Hold'))+'</article>'+
+ '<article><h2>Order economics</h2>'+line('Collected revenue','$0 • rehearsal only')+line('Sample fulfillment cost',i>=3&&q!==null?money22(q):'Pending')+input22('minutes','Active human minutes (sample)',j.minutes)+line('Contribution per human hour',i>=3&&j.minutes&&q!==null?money22(-q*60/j.minutes):'Awaiting time and cost')+'<p>Unpaid samples show a cost. Draft proposals never count as sales.</p></article></div></div>'
+}
+document.addEventListener('change',e=>{
+ const el=e.target,k=el.dataset.engine;if(!k)return
+ const v=el.value,a=setup22(p),j=teamState(p),t=D.task22||'video',s=p.shots[p.index]
+ if(k==='project'){D.id=el.selectedIndex;D.task22='video'}
+ else if(k==='shot')p.index=el.selectedIndex
+ else if(k==='rights')j.rights=el.checked
+ else if(k==='replacement')j.replacement=v
+ else if(k==='minutes')j.minutes=Math.max(0,Number(v)||0)
+ else if(['cap','priority','res','fallback'].includes(k)){
+ a[k]=k==='cap'?Math.min(10000,Math.max(0,Number(v)||0)):v
+ if(k==='res')sync22('all')
+ if(j.step){j.step=0;j.log.push('Policy changed • review again')}
+ }else{
+ const key=t==='shot'?'video':t
+ const r=k==='tool'?spec22(p,key,v):{...(t==='shot'?s.engine||a.video:a[t]),[k]:v}
+ if(t==='shot')s.engine=r;else a[t]=r
+ sync22(t)
+ }
+ render()
+})
+function do22(k,i){
+ const a=setup22(p),s=p.shots[p.index],j=teamState(p),t=D.task22||'video',book=p.type==='Book trailer'||p.origin==='kdp'
+ const record=(step,msg)=>{j.step=step;j.log.push(msg)}
+ switch(k){
+ case 'eOpen':D.task22=['video','image','audio','publish','shot'][i];return go('engine')
+ case 'eTask':D.task22=['video','image','audio','publish','shot'][i];break
+ case 'eShot':p.index=i;D.task22='shot';break
+ case 'eReset':delete s.engine;sync22('shot');break
+ case 'eModel':{
+ const name=$('#custom22').value.trim(),key=t==='shot'?'video':t
+ if(!name||/^(sk-|https?:)|[<>]/i.test(name))return toast('Use a model label only')
+ D.custom22??={};D.custom22[key]??=[]
+ if(!models22(key).includes(name))D.custom22[key].push(name)
+ const r={...spec22(p,key,'Direct API'),model:name}
+ if(t==='shot')s.engine=r;else a[t]=r
+ sync22(t);break}
+ case 'eSave':{
+ const name=$('#preset22').value.trim();if(!name)return toast('Name your preset first')
+ D.presets22??=[];D.presets22.push(structuredClone({name,kdp:book,a,shots:p.shots.map(v=>v.engine)}));toast('Preset saved locally');break}
+ case 'eRemove':D.presets22.splice(i,1);break
+ case 'eApply':{
+ const v=structuredClone(D.presets22[i]);if(v.kdp!==book)return
+ p.engines={...v.a,cap:a.cap};p.shots.forEach((s,n)=>s.engine=v.shots[n]);sync22('all');toast('Applied • review your plan');break}
+ case 'eNext':
+ if(quote22(p)===null||quote22(p)>a.cap)return toast('Review the quote and ceiling in Change tools')
+ if(!j.rights)return toast('Review sample rights and brief first')
+ if(j.step===5)j.draft=book?'Book promotion':p.type==='MicroDrama'?'Three-episode proposal':'Monthly refresh'
+ record([1,3,2,4,5,6][j.step],['Direction and budget approved','Sample production completed','','Master approved','Release simulated • nothing sent','Follow-up draft created'][j.step]);break
+ case 'eFail':j.checked=false;record(2,'Shot 1 timed out • remaining work saved');break
+ case 'eCheck':j.checked=true;j.log.push('Status checked • no charge');break
+ case 'eRecover':if(j.checked)record(3,'Shot 1 recovered by '+(j.replacement||'Manual handoff')+' • one result');break
+ case 'eRevise':record(1,'Shot 1 revision requested');break
+ case 'eRestart':delete p.team22;break
+ }
+ render()
+}
+const skin22=document.createElement('style')
+skin22.textContent='.pilot22{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;background:linear-gradient(110deg,#1d3030,#1c202d);border-color:#395552}.pilot22>:first-child{flex:1 1 240px;min-width:0}.pilot22 h2{margin:4px 0}.pilot22 b{display:block;color:var(--mint)}details{margin:12px 0}summary{cursor:pointer;color:var(--mint)}.team22 button{margin:6px 6px 0 0}.team22 input[type=checkbox]{width:auto;display:inline}.cols>*{min-width:0}select[data-engine]{max-width:100%}#preset22{margin-bottom:8px}'
+document.head.append(skin22)
 
 render()
