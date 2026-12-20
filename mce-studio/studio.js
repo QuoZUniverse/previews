@@ -975,8 +975,8 @@ function pathTable23(){
 }
 function focus23(){
  const k=D.focus23??8,v=ledger23()[k],d=paths23[k]
- return `<article class="accent23 focus23"><div class="row"><h2>${d[0]}</h2>${btn('zTemplate:'+k,'Plan assignment →','small sp')}</div><p>${d[5]}</p>`+
- tiles23([[d[3],d[4],'Path KPI'],['Delivered',v[6],'Videos'],['Active MRR',cash(v[4]),'At period end'],['Per human hour',cash(v[9]),v[3]+' total hours']])+(isMD23(k)?link('slate','Inspect series →','small'):'')+'</article>'
+ return `<article class="accent23 focus23"><div class="row"><h2>${d[0]}</h2>${btn('zTemplate:'+k,'Plan assignment →','small sp')}</div><p>${d[6]}</p>`+
+ tiles23([[d[4],d[5],'Path KPI'],['Delivered',v[6],'Videos'],['Active MRR',cash(v[4]),'At period end'],['Per human hour',cash(v[9]),v[3]+' total hours']])+(isMD23(k)?link('slate','Inspect series →','small'):'')+'</article>'
 }
 const kpi23=[
  ['Cash & margin','Net collections = settled customer payments less refunds and chargebacks. Direct costs include media, retries, variable labour, support, commissions, processing and attributable ads. Contribution = collections − direct costs. Divide by net collections for margin. Deduct shared overhead once for the portfolio operating estimate. No tax or owner salary estimate.'],
@@ -1047,6 +1047,7 @@ function read23(brief){
  const normalized=s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve)\b/g,v=>({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12})[v])
  const count=normalized.match(/\b(\d+)\s+(?:\w+\s+){0,3}?(?:episodes?|videos?|ads?|commercials?|promotions?|trailers?|masters?|cuts?|listings?|orders?|reels?|shorts?)\b/)
  const series=stories23.find(r=>s.includes(r[0].toLowerCase()))
+ if(series)k=series[1]
  const name=series?.[0]||brief.match(/(?:episodes?|videos?) (?:in|of) (.+?)(?:[.!?]|$)/i)?.[1]||brief.match(/https?:\/\/[^\s/]+/i)?.[0]||brief.match(/(?:episodes?|videos?) (?:in|of|for) (.+?)(?:[.!?]|$)/i)?.[1]
  prepare23(k,brief,count?+count[1]:undefined,name,+(normalized.match(/(\d+) brands?/)?.[1]||0))
 }
@@ -1083,7 +1084,7 @@ function form23(){
 }
 const arc23=['A message arrives too early','A witness changes the story','An ally hides the evidence','A second identity emerges','A promise forces a choice','The original clue returns']
 function build23(v){
- const a=state23(),d=a.draft,k=d.k,n=d.picks?.length||bounds23(v.count),first=bounds23(v.first,9999),names=paths23[k][6].split('|')
+ const a=state23(),d=a.draft,k=d.k,n=d.picks?.length||bounds23(v.count),first=bounds23(v.first,9999),names=paths23[k][7].split('|')
  const m={k,name:v.client.trim(),brief:v.brief,first,brands:k===5?bounds23(v.brands):1,formats:v.formats,cadence:v.cadence,due:v.due,memory:v.memory,picks:d.picks,newIdeas:d.newIdeas,cap:0,stage:'plan',log:[],items:[]}
  for(let i=0;i<n;i++){
  const r=d.picks&&stories23[d.picks[i]]
@@ -1091,7 +1092,7 @@ function build23(v){
  const hook=r?r[11]:isMD23(k)?(i?'Resolve the previous beat, then reveal ':'Open from the prior ending. ')+arc23[i%6]:k===1?['What keeps going wrong?','See the fix in action','Is it worth the time?','Why we started','Take the next step'][i%5]:title+' • '+m.name
  const close=r?r[10]:isMD23(k)?'Clue for E'+(first+i+1)+' • '+arc23[(i+1)%6]:k===3?'Read a sample':'Visit '+m.name
  const idea=d.newIdeas&&pilots23[d.picks[i]]
- m.items.push({title:idea?idea[0]+' • hook '+(i%2?'B':'A'):title,hook:idea?(i%2?'Open on the consequence. ':'Open on the clue. ')+idea[1]:hook,close:idea?idea[4]:close,revision:1,ok:false,fee:idea?5:isMD23(k)?18:k===5?6:9,format:m.formats})
+ m.items.push({title:idea?idea[0]+' • hook '+(i%2?'B':'A'):title,hook:idea?hooks23[d.picks[i]][i%2]:hook,close:idea?idea[4]:close,revision:1,ok:false,fee:idea?5:isMD23(k)?18:k===5?6:9,format:m.formats})
  }
  if(d.editing!=null){a.current=d.editing;a.list[a.current]=m}else a.current=a.list.push(m)-1;delete a.draft;go('missions')
 }
@@ -1224,5 +1225,13 @@ function newIdeas23(){
  list.map((v,i)=>{const id=stories23.indexOf(v.r),[name,hook,design,buyer,risk]=pilots23[id]
  return `<article><div class="eyebrow">0${i+1} / ${buyer}</div><h2>${name}</h2><p>${hook}</p>${note('Closest sample • '+v.title,v.n+' starts · '+v.c+'% completed · '+v.b+'% continued · '+cash(v.rate)+' per Tom hour')}<p>${design} ${risk}</p><p>Test two 15-second hooks on matched audiences. Require at least 1,000 starts per version and a five-point lift over the comparable’s ${v.h}% opening hold before testing a full episode. Inconclusive results stay on hold.</p>${btn('zPilot:'+id,'Draft hook test','small')}</article>`}).join('')
 }
+
+const hooks23=[
+ ['The tag on the lost suitcase says tomorrow.','She signs the return slip. Her signature is already there.'],
+ ['The recorder plays a fight they have not had yet.','He unplugs the recorder. His own voice keeps talking.'],
+ ['The guest has two keys and one reservation.','The clerk turns the monitor. The guest checked in an hour ago.'],
+ ['The caller hears her next sentence before she speaks.','She goes silent. The voice on the radio keeps answering.'],
+ ['The card is signed by someone who disappeared five years ago.','The florist recognizes the handwriting and locks the shop.']
+]
 
 render()
