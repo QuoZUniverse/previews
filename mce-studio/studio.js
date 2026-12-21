@@ -2,7 +2,7 @@
 'use strict'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const menus={
- 'Workspace':['home|⌂|Executive dashboard','missions|▤|Mission Control','handoffs|⇄|Bot handoffs','business|↗|Business performance','slate|◐|MicroDrama decisions','pilots|✧|New pilot ideas','classic|◇|Single video','brief|＋|Assignment brief','team|◇|Decisions','engine|◉|Production engine','finish|✂|Edit & finish','projects|▦|Projects','tour|?|Walkthroughs'],
+ 'Workspace':['home|⌂|Executive dashboard','missions|▤|Mission Control','offers|◈|Production templates','opportunities|↗|Revenue priorities','handoffs|⇄|Bot handoffs','business|↗|Business performance','slate|◐|MicroDrama decisions','pilots|✧|New pilot ideas','classic|◇|Single video','brief|＋|Assignment brief','team|◇|Decisions','engine|◉|Production engine','finish|✂|Edit & finish','projects|▦|Projects','tour|?|Walkthroughs'],
  'Revenue studios':['agency|◈|Agency Studio','drama|◐|MicroDrama Studio','kdp|▥|KDP Studio','buyer|↳|Buyer rehearsal','pack|▤|Video Pack Studio'],
  'Creative':['lab|✧|Creative Lab','create|＋|Create video','tools|✣|Production tools'],
  'Production':['edit|▷|Production editor','library|▤|Library','review|✓|Review centre','jobs|≋|Render queue','delivery|↗|Delivery'],
@@ -166,7 +166,7 @@ function manager(){
  obj[n]??={}
  const o=obj[n],key=(worker?'workers':'config')+'.',f=(k,t,opts)=>field(key+k,t,o[k],opts)
  const desc=['Import licensed images, clips and audio','Procedural background and caption studies','Model selection and job tracking','Video generation and editing','Artwork and storyboard references','Voice and songs','Presenter footage','Assembly and distribution','Premium presenter production','Voice, music and effects','Campaign websites']
- return (worker?link('handoffs','Try the v2.5 handoff →','hot'):'')+head(worker?'BotKindAI workers':'Provider centre',worker?'Set the responsibilities and limits of each worker.':'Interface preview only. No credentials are accepted or connections made.')+`<div class="cols"><article>${items.map((t,i)=>line(t,worker?(obj[i]?.policy||'Manual review'):desc[i],btn((worker?'worker:':'provider:')+i,n===i?'Selected':'Configure',n===i?'sel small':'small'))).join('')}</article><article><h2>${a} ${badge(worker?3:n<2?0:2)}</h2>${worker?f('policy','Review policy',['Manual review','Pause on exceptions','Always pause'])+f('source','Preferred tool',providers)+f('instructions','Instructions','area')+f('limit','Sample job limit','number')+btn('workerTest','Simulate task','hot')+' '+link('flow','Workflow designer'): `<p>${desc[n]}</p>${tag(n<2?'Available in private build':'Connection unverified','orange')}${f('path','Route',['Manual','Direct BYOK','MCP','External editor'])}${f('model','Model preference',['Quality first','Fast draft','Balanced'])}${f('limit','Illustrative spend ceiling','number')}${f('enabled','Include in simulated routing ','check')}${btn('test','Preview capability check','hot')} ${btn('useProvider','Use in engine')}`}<p>${esc(o.result)}</p></article></div>`
+ return (worker?link('handoffs','Try the v2.6 handoff →','hot'):'')+head(worker?'BotKindAI workers':'Provider centre',worker?'Set the responsibilities and limits of each worker.':'Interface preview only. No credentials are accepted or connections made.')+`<div class="cols"><article>${items.map((t,i)=>line(t,worker?(obj[i]?.policy||'Manual review'):desc[i],btn((worker?'worker:':'provider:')+i,n===i?'Selected':'Configure',n===i?'sel small':'small'))).join('')}</article><article><h2>${a} ${badge(worker?3:n<2?0:2)}</h2>${worker?f('policy','Review policy',['Manual review','Pause on exceptions','Always pause'])+f('source','Preferred tool',providers)+f('instructions','Instructions','area')+f('limit','Sample job limit','number')+btn('workerTest','Simulate task','hot')+' '+link('flow','Workflow designer'): `<p>${desc[n]}</p>${tag(n<2?'Available in private build':'Connection unverified','orange')}${f('path','Route',['Manual','Direct BYOK','MCP','External editor'])}${f('model','Model preference',['Quality first','Fast draft','Balanced'])}${f('limit','Illustrative spend ceiling','number')}${f('enabled','Include in simulated routing ','check')}${btn('test','Preview capability check','hot')} ${btn('useProvider','Use in engine')}`}<p>${esc(o.result)}</p></article></div>`
 }
 function business(){
  const l=D.leads[D.lead]
@@ -192,6 +192,8 @@ function page(){
  case 'buyer':return customer()
  case 'agency':case 'drama':case 'kdp':return studioV2()
  case 'handoffs':return handoff25()
+ case 'offers':return offersPage26()
+ case 'opportunities':return rank26()
  case 'plan':return planV2()
  case 'tools':return toolsV2()
  case 'create':return create()
@@ -213,7 +215,7 @@ function render(){
  route=location.hash.slice(1)||'home';if(!nav.some(x=>x[0]===route))route='home'
  if(keys.includes(route))D.tour=-1
  p=D.projects[D.id];p.genre??=(options[p.type]||['Cinematic'])[0];p.script??=p.lines.join('\n');p.shots.forEach(x=>{x.sec=String(x.sec);x.source??='Motion studies';x.sound??=x.t?'Dialogue':'Ambient sound';x.voiceLine??=x.t})
- $('aside').innerHTML=`<div class="brand"><i></i><div>MCE <span>Studio</span> <small>v2.5</small></div></div>${Object.entries(menus).map(([title,items])=>`<h4>${title}</h4>`+items.map(v=>{const [k,icon,n]=v.split('|');return link(k,`<b>${icon}</b>${n}`,k===route?'sel':'')}).join('')).join('')}<hr>${btn('notes','✎ Feedback','plain')}`
+ $('aside').innerHTML=`<div class="brand"><i></i><div>MCE <span>Studio</span> <small>v2.6</small></div></div>${Object.entries(menus).map(([title,items])=>`<h4>${title}</h4>`+items.map(v=>{const [k,icon,n]=v.split('|');return link(k,`<b>${icon}</b>${n}`,k===route?'sel':'')}).join('')).join('')}<hr>${btn('notes','✎ Feedback','plain')}`
  $('header').innerHTML=`${btn('menu','☰','mobile')}<span class="tag orange">PROTOTYPE</span><span class="wide muted">Executive producer &nbsp; / &nbsp; ${esc(nav.find(x=>x[0]===route)[2])}</span><div class="sp"></div>${link('tour','Walkthroughs','plain')}${btn('status','Status '+(D.show?'on':'off'),D.show?'sel':'')}${btn('notes','Feedback','wide plain')}<span class="avatar">S</span>`
  $('main').innerHTML=(D.show?`<div class="row head">${picks.map((_,i)=>badge(i)).join('')}<small>Private build status · All actions here are simulated.</small></div>`:'')+(D.tour>=0&&route!=='tour'?`<article class="row head"><div><b>${journeys[D.tour][0]} walkthrough</b><p>${journeys[D.tour][2]}</p></div>${btn('endtour','End tour','small sp')}</article>`:'')+backV2()+page()+`<div class="foot">MCE Studio · Interactive design preview · Fictional data only · No live generation, sending or billing. Changes stay on this device.</div>`
  document.title='MCE Studio · '+nav.find(x=>x[0]===route)[2];save()
@@ -256,6 +258,7 @@ const noteKey=()=>D.v2[route]?.stage!=null?route+' / '+paths[route].steps[D.v2[r
 
 
 function action(k,i){
+ if(/^r[A-Z]/.test(k))return revenue26(k,i)
  if(/^q[A-Z]/.test(k))return act24(k,i)
  if(k.startsWith('z'))return act23(k,i)
  if(/^e[A-Z]/.test(k))return do22(k,i)
@@ -397,21 +400,19 @@ function toolsV2(){
  return head('Production tools','Open a tool on the active project • '+p.title,link('projects','Switch project'))+`<div class="tiles">${items.map((t,i)=>card('v2tool:'+i,t,guided[i],i,'Open tool')).join('')}</div>`+section('Other resources')+`<div class="row">${['library','lab','providers','flow','workers'].map(k=>link(k,nav.find(x=>x[0]===k)[2])).join('')}</div>`
 }
 const roadmapRows=[
- ['M0–M2','Rehearse bot handoffs','Check candidate roles, return one shot, restore a master and block unsafe release.','handoffs'],
- ['Pre-build','Rehearse creative selection','Score eight ideas, resolve weak story beats, test two openings per finalist.','pilots'],
- ['Editorial','Choose an assembly route','Separate native speech from narration. Verify access, cost, captions, clean master and recovery before use. Social release stays separate.','finish'],
- ['Executive producer','Assign a batch','One brief, multiple cuts, shared memory and selective revisions.','missions'],['Series investment','Rank prospective pilots','Compare sponsor economics and retention against a matched cohort.','slate'],
- ['Now','Validate the three workflows','Walk through all three studios. Record launch essentials and friction using Feedback.','tour'],
- ['Shared production','From brief to approved cut','Creative direction, provider tests, voices, continuity, rights, editing, recovery and cost tracking.','tools'],
- ['First job','Supervised BotKindAI','Set the budget, approve the storyboard, resolve a timeout and review the master.','team'],
- ['Agency launch','Sell a creative test','One reviewed commercial, variants, a pitch and a recurring offer. Deliver and collect payment. Log receipts, refunds, costs and human time manually.','agency'],
- ['Agency launch','Pilot a sponsored series','One 60–90 second pilot, a second-episode continuity check, sponsor review and cost per episode.','drama'],
- ['Parallel launch','Buyer platform & KDP','Verify purchases and restoration, produce all four genres, test both exports and every sold upgrade.','kdp'],
- ['Repeatable service','Customer packs & renewals','Two brands × two formats. Verify personalization time and prevent brand leakage.','pack'],
- ['Expansion','Season production & new products','Extend proven workflows to original series, MicroDrama Studio, lessons and independent software families.','create'],
- ['Maturity','Expand unattended production','Worker permissions, retry limits, human approval, measured quality and profit per oversight hour.','workers'],
- ['M8 · After revenue','Connect business reporting','After delivery and cleared payment, prioritize financial integrations by time saved. Add source health, reconciliation and weekly reviews at maturity.','business']]
-function planV2(){return head('Launch roadmap · v2.5','Visual sequence for review. Status labels describe the private application.')+`<article>${roadmapRows.map(([phase,t,d,k],i)=>line(t,phase+' · '+d,link(k,'Explore →','small'),`<span class="step">${i+1}</span>`)).join('')}</article>`}
+ ['01 · First cash','Pitch one US agency','Start with a specific observation and an original opening. Offer one paid test for one brand. No automated outreach.','offers'],
+ ['01 · First cash','Refresh a working ad','Keep the approved body. Compare two openings, including a VSL option. Deliver to the buyer and confirm settled payment.','agency'],
+ ['02 · Recurring','Offer a monthly refresh','Use the paid test to propose one scoped batch and one review. Separate quotes from active contracts.','offers'],
+ ['03 · Reuse','Test a second license','Show a separate, reusable master to two buyers before building batch infrastructure. Exclude client-exclusive assets.','pack'],
+ ['Parallel · Protected','KDP Studio and buyer access','Keep purchase, four genres, dual export, recovery and refund checks independent of agency sales.','kdp'],
+ ['Parallel · Limited','Sponsored story proof','One 60–90 second pilot and a continuation scene. Seek sponsor interest before expanding.','drama'],
+ ['04 · Productize','Scale validated services','Expand proven templates, digital kits and buyer products after repeat orders.','opportunities'],
+ ['05 · Owned media','Test original IP','Require paid or audience evidence before a season or a dedicated streaming service.','slate'],
+ ['Production support','Rehearse one supervised job','Review handoffs, failure recovery and account safeguards. Manual delivery remains available.','handoffs'],
+ ['Production support','Choose an assembly route','Verify rights, actual costs, captions and clean exports. Benchmark new tools against existing production.','finish'],
+ ['06 · Maturity','Expand unattended production','Use limited permissions, retries, QA and stop controls after supervised proof.','workers'],
+ ['M8 · After revenue','Connect business reporting','Log cash, costs, refunds and time manually from job one. Full integrations follow paid delivery and cleared payment.','business']]
+function planV2(){return head('Launch roadmap · v2.6','Visual sequence for review. Status labels describe the private application.')+`<article>${roadmapRows.map(([phase,t,d,k],i)=>line(t,phase+' · '+d,link(k,'Explore →','small'),`<span class="step">${i+1}</span>`)).join('')}</article>`}
 function backV2(){
  if(['edit','engine','team'].includes(route)&&p.mission23!=null)return btn('zReturn','← Return to batch','sel')
  if(!['edit','jobs','delivery','review'].includes(route))return ''
@@ -761,7 +762,7 @@ function upgrade(){
 
 
 
-// v2.5 • local demonstration only
+// v2.6 • local demonstration only
 const video22=['VideoExpress 3.5','Direct API','Synthesys','Manual import','Motion studies']
 const tasks22={
  video:['Video generation',video22],image:['Reference images',['Artistly','Direct API','Manual import']],
@@ -1030,7 +1031,7 @@ function story23(v,i){
 }
 function studioHome23(){
  const a=state23(),active=a.list.filter(m=>!m.released),review=active.filter(m=>m.stage==='review').length,alerts=active.filter(m=>m.items.some(t=>t.issue)).length
- return head('Executive producer',tip23,link('business','Business performance')+link('slate','Top five dramas →','hot'))+
+ return head('Executive producer',tip23,link('business','Business performance')+link('offers','First paid test →','hot'))+
  ask23()+finance23()+`<div class="row section"><h2>Decisions</h2>${link('missions',active.length+' active missions →','sp small')}</div>`+
  `<div class="board23"><article><div class="eyebrow">Production</div><h2>${review} batches to review · ${alerts} blocked</h2>${active.length?active.slice(0,3).map(m=>missionLine23(m)).join(''):'<p>Start with one brief. Review a batch together and return only the cuts that need work.</p>'+btn('zTemplate:1','Plan five client videos','small')}</article>
  <article><div class="eyebrow">Business priority</div><h2>Protect your time</h2><p>Scale branded series selectively. Owned dramas and affiliate campaigns are losing money in this sample. Pause expansion until the next test clears costs.</p>${link('business','Check margins →','small')}</article>
@@ -1045,7 +1046,7 @@ function missionLine23(m){return line(m.name+' · '+m.items.length+' cuts',m.rel
 function missions23(){
  const a=state23()
  return head('Mission Control','One instruction, multiple videos and a shared approval process.',link('home','Dashboard')+btn('zNew','New mission','hot'))+
- (a.current>=0&&a.list[a.current]?batch23(a.list[a.current]):ask23()+section('Ten production workflows')+`<div class="board23">${paths23.map((v,i)=>`<article><small>${String(i+1).padStart(2,"0")} / ${v[2]} planned masters</small><h2>${v[0]}</h2><p>${v[3]}</p>${btn('zTemplate:'+i,'Use workflow →','small')}</article>`).join('')}</div>`)+
+ (a.current>=0&&a.list[a.current]?batch23(a.list[a.current]):ask23()+section('Production templates',link('offers','Eight briefs →','hot'))+section('Ten production workflows')+`<div class="board23">${paths23.map((v,i)=>`<article><small>${String(i+1).padStart(2,"0")} / ${v[2]} planned masters</small><h2>${v[0]}</h2><p>${v[3]}</p>${btn('zTemplate:'+i,'Use workflow →','small')}</article>`).join('')}</div>`)+
  section('Mission history')+'<article>'+(a.list.length?a.list.slice().reverse().map(missionLine23).join(''):'<p>Your assignments will appear here on this device.</p>')+'</article>'
 }
 function read23(brief){
@@ -1074,11 +1075,11 @@ function form23(){
  if(!d)return head('New assignment')+ask23()
  const {k,name,count,brief,first,brands,picks}=d,memory=state23().memory[k+'|'+name]
  return head('Confirm the assignment','Edit the interpretation before creating the batch. All references are fictional.',btn('zNew','All workflows'))+
- `<form id="brief23"><div class="cols"><article><h2>${picks?'MicroDrama development slate':paths23[k][0]}</h2>
+ `<form id="brief23"><div class="cols"><article><h2>${offers26[d.offer26]?.[0]||(picks?'MicroDrama development slate':paths23[k][0])}</h2>
  <label>Instruction<textarea name="brief" rows="3" maxlength="480" required>${esc(brief)}</textarea></label>
  ${picks?note('Ranked pilots',[...new Set(picks)].map(i=>d.newIdeas?pilots23[i][0]:stories23[i][0]).join(' • ')):`<label>Workflow<select name="kind">${paths23.map((v,i)=>`<option value="${i}" ${i===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>`}
  <label>Client, book or series<input name="client" value="${esc(name)}" maxlength="90" required></label>
- <label>Number of ${k===5?'masters':'videos'} (1–100)<input name="count" type="number" min="1" max="100" value="${count}" ${picks?'readonly':''} required></label>
+ <label>Number of ${k===5?'masters':'videos'} (1–100)<input name="count" type="number" min="1" max="100" value="${count}" ${picks||d.offer26?'readonly':''} required></label>
  ${k===5?`<label>Brands per master<input name="brands" type="number" min="1" max="100" value="${brands}" required></label>`:''}
  ${isMD23(k)&&!picks?`<label>First episode<input name="first" type="number" min="1" max="9999" value="${first}" required></label>`:''}
  <label>Formats<select name="formats">${k===3?'':'<option>Portrait</option>'}<option ${(d.reuse?d.reuse.formats==='Portrait + landscape':[0,3,4,5,6].includes(k))?'selected':''}>Portrait + landscape</option>${k===3?'':`<option ${d.reuse?.formats==='Landscape'?'selected':''}>Landscape</option>`}</select></label>
@@ -1094,13 +1095,15 @@ function form23(){
 const arc23=['A message arrives too early','A witness changes the story','An ally hides the evidence','A second identity emerges','A promise forces a choice','The original clue returns']
 function build23(v){
  const a=state23(),d=a.draft,k=d.k,n=d.picks?.length||bounds23(v.count),first=bounds23(v.first,9999),names=paths23[k][7].split('|')
- const m={k,name:v.client.trim(),brief:v.brief,first,brands:k===5?bounds23(v.brands):1,formats:v.formats,cadence:v.cadence,due:v.due,memory:v.memory,picks:d.picks,newIdeas:d.newIdeas,cap:0,stage:'plan',log:[],items:[]}
+ const m={offer26:d.offer26,k,name:v.client.trim(),brief:v.brief,first,brands:k===5?bounds23(v.brands):1,formats:v.formats,cadence:v.cadence,due:v.due,memory:v.memory,picks:d.picks,newIdeas:d.newIdeas,cap:0,stage:'plan',log:[],items:[]}
  for(let i=0;i<n;i++){
  const r=d.picks&&stories23[d.picks[i]]
  const title=r?r[0]+' · test':isMD23(k)?'E'+(first+i)+' · '+arc23[i%6]:names[i%names.length]+(n>names.length?' · '+(i+1):'')
  const hook=r?r[11]:isMD23(k)?(i?'Resolve the previous beat, then reveal ':'Open from the prior ending. ')+arc23[i%6]:k===1?['What keeps going wrong?','See the fix in action','Is it worth the time?','Why we started','Take the next step'][i%5]:title+' • '+m.name
  const close=r?r[10]:isMD23(k)?'Clue for E'+(first+i+1)+' • '+arc23[(i+1)%6]:k===3?'Read a sample':'Visit '+m.name
  const idea=d.newIdeas&&pilots23[d.picks[i]]
+ const item26=offers26[d.offer26]?.[5+i]?.split('|')
+ if(item26){const [title,hook,close]=item26;m.items.push({title,hook,close,revision:1,ok:false,fee:k===5?6:9,format:m.formats});continue}
  m.items.push({title:idea?idea[0]+' • hook '+(i%2?'B':'A'):title,hook:idea?hooks23[d.picks[i]][i%2]:hook,close:idea?idea[4]:close,revision:1,ok:false,fee:idea?5:isMD23(k)?18:k===5?6:9,format:m.formats})
  }
  if(d.editing!=null){a.current=d.editing;a.list[a.current]=m}else a.current=a.list.push(m)-1;delete a.draft;go('missions')
@@ -1110,7 +1113,7 @@ function build23(v){
 function cost23(m){return m.items.reduce((s,t)=>s+t.fee+(t.revision-1)*2,0)+(m.k===5?m.brands*m.items.length*.25:0)}
 function batch23(m){
  const {k,items,stage,released}=m,n=items.length,files=n*m.brands*(m.formats.includes('+')?2:1),cost=cost23(m),ok=items.filter(t=>t.ok).length,problem=items.some(t=>t.issue),plan=stage==='plan',all=n===ok&&!problem,rework=items.filter(t=>t.issue==='Revision').length*2
- return `<article class="accent23"><div class="row"><div><div class="eyebrow">${m.picks?'Mixed pilots':paths23[k][0]} · ${esc(m.cadence)} · ${esc(m.due||'Unscheduled')}</div><h2>${esc(m.name)}</h2></div>${tag(released?'Release simulated':plan?'Plan review':problem?'Action needed':'Batch review','mint')}${btn('zExport','Download plan','small sp')}</div><p>${esc(m.brief)}</p>`+
+ return `<article class="accent23"><div class="row"><div><div class="eyebrow">${offers26[m.offer26]?.[0]||(m.picks?'Mixed pilots':paths23[k][0])} · ${esc(m.cadence)} · ${esc(m.due||'Unscheduled')}</div><h2>${esc(m.name)}</h2></div>${tag(released?'Release simulated':plan?'Plan review':problem?'Action needed':'Batch review','mint')}${btn('zExport','Download plan','small sp')}</div><p>${esc(m.brief)}</p>`+
  tiles23([[k===5?'Masters':'Cuts',n,ok+' approved'],['Deliverables',files,m.formats],['Sample cost','$'+cost.toFixed(2),'USD • includes rework'],['Ceiling','$'+m.cap.toFixed(2),cost+rework>m.cap?'Approval needed':'Within sample budget']])+
  `<details ${plan?'open':''}><summary>Shared references and team plan</summary><p>${esc(m.memory)}</p><p>${esc(checks23[k])}</p><p>Research → creative plan → parallel visuals, voice and graphics → FFmpeg assembly → QA → release review. ${isMD23(k)?'Lock each arc before independent scenes. Check voices, props and cliffhangers across cuts.':''}</p>
  <p>${k===5?'Sample personalization costs $0.25 per edition. ':''}Initial allowance ${cash(items[0].fee)} per cut. Each revision adds $2. Editor tool quotes are separate illustrations.</p></details></article>`+
@@ -1175,7 +1178,7 @@ function act23(k,i){
  case 'zFocus':D.focus23=i;render();$('.focus23')?.scrollIntoView({block:'center'});return
  case 'zNew':a.current=-1;return go('missions')
  case 'zOpen':a.current=i;return go('missions')
- case 'zRepeat':case 'zEditPlan':prepare23(m.k,m.brief,items.length,m.name,m.brands,m.picks,m.newIdeas);Object.assign(a.draft,{reuse:{formats:m.formats,cadence:m.cadence,memory:m.memory,due:k==='zRepeat'?'':m.due},first:k==='zRepeat'&&isMD23(m.k)?m.first+items.length:m.first,editing:k==='zEditPlan'?a.current:null});save();return
+ case 'zRepeat':case 'zEditPlan':prepare23(m.k,m.brief,items.length,m.name,m.brands,m.picks,m.newIdeas);Object.assign(a.draft,{offer26:m.offer26,reuse:{formats:m.formats,cadence:m.cadence,memory:m.memory,due:k==='zRepeat'?'':m.due},first:k==='zRepeat'&&isMD23(m.k)?m.first+items.length:m.first,editing:k==='zEditPlan'?a.current:null});save();return
  case 'zMatch':m.cap=cost23(m)+(items.filter(v=>v.issue==='Revision').length*2);break
  case 'zRun':if(!m.rights||m.cap<cost23(m))return hold();m.stage='review';m.log.push('Plan approved • '+items.length+' sample cuts prepared in parallel');break
  case 'zApprove':if(!t.issue)t.ok=!t.ok;else return toast('Redo the flagged cut before approval');break
@@ -1281,7 +1284,7 @@ function act24(k,i){
  save();render()
 }
 
-// v2.5 — isolated rehearsal. No provider calls, assets or account identifiers.
+// v2.6 — isolated rehearsal. No provider calls, assets or account identifiers.
 const crew25=[
  ['Coordinator','GPT','Assign the brief, budget and revision. Tom controls release.'],
  ['Research','Gemini or GPT','Attach source links and evidence for the offer.'],
@@ -1327,5 +1330,45 @@ function handoff25(){
  <article><h2>Candidate assignments</h2><p>One coordinator assigns each task through the shared record. These model choices are untested.</p>${crew25.map(([a,m,d])=>line(a+' · '+m,d)).join('')}<p>Muse may handle permitted browser tasks. Grok is optional for research. Neither handles social sign-in.</p></article></div>`
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-sim]');if(el&&route==='handoffs')act25(el.dataset.sim)})
+
+const offers26=[["Agency prospect pitch",4,"Cedar Ridge • demo","Draft only. A roofing agency shows a finished roof before explaining the inspection. Offer one fresh opening and invite a paid test for one brand.","The sample ad and service are fictional. Verify a dated observation, one buyer contact and the actual CTA. No outreach or custom production without approval.","One-brand pitch|What if the loose shingle got the first line? We could test that against your current inspection opening and leave the booking offer unchanged.|Would a fixed-scope creative test fit your next campaign?"],["Ad refresh",0,"Cedar Ridge • demo","Cut two 20-second versions from one approved body. Change only the opening three seconds. Deliver two labeled portrait files and one review round.","Approved inspection footage and offer. Match body, duration, end card, audio and destination across both cuts.","A · Humor|A loose shingle says, “I’m hanging on by one nail here.”|Book an inspection.","B · Proof|Close-up of an inspection. What does a roofer check first?|Book an inspection."],["White-label delivery",4,"North Agency • demo","Fulfill a paid test for one brand. Remove studio branding and provide a clean master and variant to the agency contact only.","Check client folder, rights, logo, voice, filenames and recipient. No agency access to other workspaces. Agency manages posting.","A · Inspection|Show the approved roof inspection checklist.|Book an inspection.","B · Question|What would an inspector look for after a storm?|Book an inspection."],["Monthly refresh",1,"Cedar Ridge • demo","After a paid pilot, propose five monthly clips with one shared review. Keep the ad account with the buyer.","Require paid pilot evidence and a renewal decision. Count MRR only for an active agreement. Never infer a renewal from a proposal.","Problem|Which roof changes are easy to miss?|Book an inspection.","Proof|Follow one step of a real inspection.|Book an inspection.","Objection|What happens during a visit?|Book an inspection.","Team|Meet the person behind the checklist.|Book an inspection.","Offer|See the booking process in three steps.|Book an inspection."],["VSL opening test",6,"Workshop • demo","Replace 00:00–00:15 of the approved video sales letter with two alternatives. Preserve the body, offer and destination. Compare at the same traffic source.","Record source revision and splice point. Check audio level and frame continuity at 00:15. Obtain approval for any claim.","A · Question|Why does a promising first draft stall?|Join approved body at 00:15.","B · Demonstration|Watch a rough outline become a usable first draft.|Join approved body at 00:15."],["Reusable master license",5,"Independent studio • demo","Test one independently owned, neutral master with two fictional brands in two aspect ratios. Separate license receipts from custom production fees.","Clear every source for reuse. Exclude exclusive or client material. Verify two distinct buyers before expanding. Check logo, audio and CTA separately.","Clean master|What should a homeowner ask before the first visit?|Insert each buyer’s approved CTA."],["Recording to clips",1,"Workshop • demo","Select three coherent clips from a supplied recording. Preserve context and add corrected captions and vertical framing.","Record transcript and timestamps. Verify speaker approval, names and framing. Time the corrections before choosing an automated clipping tool.","00:40–01:05|Start with the buyer’s question.|Watch the full workshop.","04:10–04:40|Show one complete demonstration.|Try the exercise.","08:20–08:45|Explain the most common correction.|Get the checklist."],["Location and language variants",5,"Regional campaign • demo","Use one approved master for two locations and two formats. Recheck each translated offer and seasonal end date.","Confirm location IDs, prices and CTA per branch. Require language review and zero cross-brand leakage. Recheck after any edit.","Regional master|Show the current local service in the selected language.|Insert verified location and booking link."]]
+const ratings26=[[[1,"Paid social ad refresh",88,"5544444"],[2,"White-label agency overflow",84,"4544444"],[3,"Five-clip social retainer",80,"3534554"],[3,"VSL opening refresh",80,"4444444"],[5,"Local service commercial",78,"4344544"],[6,"Your Brand monthly video packs",76,"3542544"],[6,"Product demo and creator-style ads",76,"4443443"],[8,"Webinar or podcast cutdowns",75,"4433544"],[9,"Franchise and location variants",74,"2552354"],[9,"Localization and seasonal updates",74,"3443453"],[11,"Inventory and property listings",71,"3542343"],[12,"Founder or expert presenter series",70,"3443343"],[13,"SaaS demo and product launch",69,"3343444"],[13,"Author trailers and book campaigns",69,"4333444"],[15,"Customer story commercials",68,"4334334"],[16,"Training and microcourse production",67,"3343344"],[17,"Explainers, animation and doodles",63,"3333434"],[17,"Business TV or in-store signage",63,"2532343"],[19,"Branded or sponsored MicroDrama",62,"2443233"],[20,"Community video sponsorship sales",61,"2532333"],[20,"Interactive quiz lead campaign",61,"3342333"],[22,"Interactive presenter and FAQ ads",59,"2442233"],[23,"Premium cinematic or CTV creative",58,"3243233"],[24,"Personalized character greetings",56,"4123533"],[25,"Jingles and music-led commercials",54,"3223433"],[26,"Property concept visualization",44,"2232222"]],[[1,"Reusable niche master licenses",81,"4354454"],[2,"KDP Studio and campaign upgrades",78,"5353434"],[2,"Quozant video microcourses",78,"4353445"],[4,"Digital video kits and templates",77,"3354454"],[5,"Recurring template club or Ever",75,"5252544"],[5,"Video training and workflow products",75,"4343355"],[7,"Next! Coach subscription",73,"5252534"],[7,"Self-service Your Brand SaaS",73,"5252525"],[9,"Future MVAF apps and BotKindAI licenses",71,"5252425"],[10,"Original MicroDrama paid episodes",68,"5242425"],[10,"MDFLIX owned subscription channel",68,"5251515"],[10,"QuoZan directory video upgrades",68,"4242535"],[10,"Sponsored owned shows and brand placements",68,"4342434"],[14,"Creator tool affiliate demos",66,"3353432"],[14,"Owned KDP book royalties",66,"3342444"],[16,"Owned series licensing and adaptation",65,"5241425"],[17,"Owned lead generation and referrals",64,"4242434"],[17,"Community channel ad inventory",64,"4242434"],[19,"Affiliate product and quiz funnels",63,"3343432"],[20,"AI character brand and merchandise",62,"4242334"],[20,"Faceless educational and documentary channels",62,"4242343"],[22,"Software resale and white-label licenses",59,"3243432"],[23,"Kids, music and ambient catalogs",58,"3242343"],[24,"Long-form film distribution and contests",50,"5131214"]]]
+const maps26=[[1,2,3,4,1,5,1,6,7,7,'missions',3,'missions','kdp',1,'create','create','tools','drama','tools','missions','tools',1,'create','create','missions'],[5,'kdp','create','pack','pack','create','kdp','pack','buyer','slate','slate','missions','drama','missions','kdp','slate','missions','tools','missions','create','create','buyer','create','slate']]
+let group26=0,filter26=false,selected26=0,license26=0
+function rank26(){
+ const rows=ratings26[group26],asset=group26===1
+ return head('Revenue priorities','Decision estimates • 21 Dec 2026 • scores within five points are close. No live sales data.',link('offers','Production templates','hot'))+
+ '<article><div class="row">'+btn('rGroup:0','Agency · 26',asset?'':'sel')+btn('rGroup:1','Assets · 24',asset?'sel':'')+btn('rFilter',filter26?'Show all':'Top five ranks')+'</div><p>'+
+ (asset?'Upside 20%, validation 20%, scale 15%, speed 15%, repeat value 10%, economics 10%, control 10%.':'Speed 20%, recurring revenue 20%, contribution per owner hour 20%, acquisition 15%, production and existing tools 10%, automation 10%, safety 5%.')+
+ '</p><small>Ratings shown in weight order, 1 to 5. Score = weighted average × 20. Each payment belongs to one path. Related screens are starting points, not connected services.</small></article><article>'+
+ rows.map(([rank,n,score,v],i)=>{const t=maps26[group26][i];return filter26&&rank>5?'':line('#'+rank+'  '+n,score+'/100   ·   '+v.split('').join(' / '),typeof t==='number'?btn('rChoose:'+t,'Template →','small'):link(t,'Related →','small'))}).join('')+'</article>'
+}
+function offersPage26(){
+ const [title,k,label,brief,proof,...items]=offers26[selected26],lic=selected26===5
+ return head('Production templates','Fictional briefs • no messages, charges or uploads. Use sample details only.',link('opportunities','All 50 opportunities'))+
+ '<article><div class="row">'+offers26.map((t,i)=>btn('rChoose:'+i,t[0],selected26===i?'sel':'plain')).join('')+'</div></article><div class="cols"><article><small>'+esc(label)+'</small><h2>'+esc(title)+'</h2><p>'+esc(brief)+'</p>'+
+ items.map(z=>{const [a,b,c]=z.split('|');return line(a,b+'  '+c)}).join('')+
+ (lic?'<p>Master eligibility</p><div class="row">'+btn('rRights:1','Independent rights confirmed',license26===1?'sel':'')+btn('rRights:2','Exclusive client work',license26===2?'sel':'')+'</div><p>'+(license26===2?'Blocked. Keep this cut in its original client folder.':license26===1?'Eligible for the two-brand rehearsal.':'Confirm reuse rights before planning.')+'</p>':'')+
+ '<div class="row">'+(selected26===0?btn('rChoose:1','Preview proposed test →','hot'):lic&&license26!==1?'':btn('rStart','Use this brief →','hot'))+link('plan','Roadmap')+'</div></article><article><h2>Acceptance checks</h2><p>'+esc(proof)+'</p>'+
+ line('First payment','Record buyer, order, settled receipts, refunds, direct costs and human minutes. Keep reporting manual.')+
+ line('Next decision','Measure contribution per owner hour. Offer a repeat batch after acceptance. Track licensing separately.')+
+ '<h2>Tool decisions</h2>'+line('Use first','Existing approved footage and a manual edit. Compare Synthesys and VideoExpress with Videosly or FFmpeg on the same brief.')+
+ line('Test after buyer interest','LiveTVAds for interactive answers or signage. Verify tier, client terms, cost per answer and hosting. No purchase assumed.')+
+ line('Only for a measured bottleneck','OpusClip for recordings, Creatify for URL ads, Creatomate for batch versions. Compare approved output, rework and total minutes.')+'</article></div>'
+}
+function revenue26(k,i){
+ if(k==='rGroup')group26=i
+ if(k==='rFilter')filter26=!filter26
+ if(k==='rRights')license26=i
+ if(k==='rChoose'){selected26=i;license26=0;return go('offers')}
+ if(k==='rStart'){
+ if(!selected26||selected26===5&&license26!==1)return
+ const [t,path,name,brief,proof,...items]=offers26[selected26]
+ prepare23(path,brief,items.length,name,2)
+ Object.assign(state23().draft,{offer26:selected26,reuse:{memory:proof,formats:path===5?'Portrait + landscape':'Portrait',cadence:selected26===3?'Monthly':'One time'}})
+ save();return
+ }
+ render()
+}
 
 render()
