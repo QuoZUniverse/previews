@@ -400,16 +400,17 @@ const roadmapRows=[
  ['M0–M2','Rehearse bot handoffs','Check candidate roles, return one shot, restore a master and block unsafe release.','handoffs'],
  ['Pre-build','Rehearse creative selection','Score eight ideas, resolve weak story beats, test two openings per finalist.','pilots'],
  ['Editorial','Choose an assembly route','Separate native speech from narration. Verify access, cost, captions, clean master and recovery before use. Social release stays separate.','finish'],
- ['Executive producer','Assign a batch','One brief, multiple cuts, shared memory and selective revisions.','missions'],['Decision support','Review the business','Contribution, owner hours, operating signals and margin actions.','business'],['Series investment','Rank prospective pilots','Compare sponsor economics and retention against a matched cohort.','slate'],
+ ['Executive producer','Assign a batch','One brief, multiple cuts, shared memory and selective revisions.','missions'],['Series investment','Rank prospective pilots','Compare sponsor economics and retention against a matched cohort.','slate'],
  ['Now','Validate the three workflows','Walk through all three studios. Record launch essentials and friction using Feedback.','tour'],
  ['Shared production','From brief to approved cut','Creative direction, provider tests, voices, continuity, rights, editing, recovery and cost tracking.','tools'],
  ['First job','Supervised BotKindAI','Set the budget, approve the storyboard, resolve a timeout and review the master.','team'],
- ['Agency launch','Sell a creative test','One reviewed commercial, variants, a pitch and a recurring offer. Use manual fulfillment until demand is proven.','agency'],
+ ['Agency launch','Sell a creative test','One reviewed commercial, variants, a pitch and a recurring offer. Deliver and collect payment. Log receipts, refunds, costs and human time manually.','agency'],
  ['Agency launch','Pilot a sponsored series','One 60–90 second pilot, a second-episode continuity check, sponsor review and cost per episode.','drama'],
  ['Parallel launch','Buyer platform & KDP','Verify purchases and restoration, produce all four genres, test both exports and every sold upgrade.','kdp'],
  ['Repeatable service','Customer packs & renewals','Two brands × two formats. Verify personalization time and prevent brand leakage.','pack'],
  ['Expansion','Season production & new products','Extend proven workflows to original series, MicroDrama Studio, lessons and independent software families.','create'],
- ['Maturity','Expand unattended production','Worker permissions, retry limits, human approval, measured quality and profit per oversight hour.','workers']]
+ ['Maturity','Expand unattended production','Worker permissions, retry limits, human approval, measured quality and profit per oversight hour.','workers'],
+ ['M8 · After revenue','Connect business reporting','After delivery and cleared payment, prioritize financial integrations by time saved. Add source health, reconciliation and weekly reviews at maturity.','business']]
 function planV2(){return head('Launch roadmap · v2.5','Visual sequence for review. Status labels describe the private application.')+`<article>${roadmapRows.map(([phase,t,d,k],i)=>line(t,phase+' · '+d,link(k,'Explore →','small'),`<span class="step">${i+1}</span>`)).join('')}</article>`}
 function backV2(){
  if(['edit','engine','team'].includes(route)&&p.mission23!=null)return btn('zReturn','← Return to batch','sel')
